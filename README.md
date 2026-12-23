@@ -32,6 +32,8 @@ Chain Book Forge is a **CPU-only, offline-first** Python web app that builds com
 ### Install and run
 
 ```bash
+git clone https://github.com/VathanarubanShayarukshan/CHAIN-BOOK-FORGE.git
+cd CHAIN-BOOK-FORGE
 pip install -r requirements.txt
 python run.py
 ```
