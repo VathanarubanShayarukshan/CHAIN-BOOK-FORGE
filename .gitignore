@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Runtime databases and generated books
+chainbook.db
+chainbook.db-journal
+chainbook.html
+chainbook.json
+chainbook.md
+chainbook.pdf
+*.sqlite
+*.sqlite3
+
+# Runtime folders
+exports/
+logs/
+-p/
+
+# Logs / scratch files
+*.log
+_wrap_out.log
+saved prompt.txt

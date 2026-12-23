@@ -1,0 +1,8 @@
+fastapi>=0.110.0
+uvicorn>=0.30.0
+reportlab>=4.0.0
+
+# ---- OPTIONAL (app works without these) ----
+playwright>=1.50.0        # Tamil-perfect PDF via headless Chrome/Chromium (uses installed Chrome/Edge, or: playwright install chromium)
+weasyprint>=62.0          # fallback PDF engine (needs system pango)
+llama-cpp-python>=0.2.90  # local GGUF model, CPU only
