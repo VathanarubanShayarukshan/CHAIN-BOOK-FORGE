@@ -12,7 +12,6 @@ import json
 import os
 import random
 import re
-import sqlite3
 import time
 import traceback
 import uuid
@@ -22,8 +21,9 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Iterator, List, Optional
 
 from bookgen import AI, DifficultyModel, VERSION, generate_book
-from exporters import (pdf_engine, playwright_ready, to_html, to_json, to_markdown,
-                       to_pdf, uic_display)
+from exporters import (pdf_engine, playwright_ready, to_html, to_pdf,
+                       uic_display)
+import storage
 
 DB_PATH = Path(os.environ.get("CHAINBOOK_DB", "chainbook.db"))
 EXPORT_DIR = Path(os.environ.get("CHAINBOOK_EXPORTS", "exports"))
@@ -38,63 +38,60 @@ BLOCKED = {"mtn", "river", "wall", "guard"}
 #  storage
 # --------------------------------------------------------------------------- #
 def db():
-    con = sqlite3.connect(DB_PATH)
-    con.row_factory = sqlite3.Row
-    con.executescript("""
-    CREATE TABLE IF NOT EXISTS books(id TEXT PRIMARY KEY,created INT,title TEXT,params TEXT,book TEXT);
-    CREATE TABLE IF NOT EXISTS ratings(id INTEGER PRIMARY KEY AUTOINCREMENT,
-        book_id TEXT,idx INT,target REAL,score REAL,ts INT);
-    CREATE TABLE IF NOT EXISTS model(k TEXT PRIMARY KEY,v TEXT);
-    CREATE TABLE IF NOT EXISTS agent_runs(id TEXT PRIMARY KEY,ts INT,request TEXT,
-        plan TEXT,result TEXT,ok INT);
-    CREATE TABLE IF NOT EXISTS agent_prefs(k TEXT PRIMARY KEY,v TEXT);
-    """)
-    return con
+    return storage.connect(DB_PATH)
 
 
 def load_model() -> DifficultyModel:
-    with db() as c:
-        r = c.execute("SELECT v FROM model WHERE k='w'").fetchone()
-    return DifficultyModel(json.loads(r["v"]) if r else None)
+    con = db()
+    try:
+        return storage.load_model(con)
+    finally:
+        con.close()
 
 
 def save_model(m: DifficultyModel):
-    with db() as c:
-        c.execute("INSERT OR REPLACE INTO model VALUES('w',?)", (json.dumps(m.state()),))
+    con = db()
+    try:
+        storage.save_model(con, m)
+    finally:
+        con.close()
 
 
 def pref_get(k, d=None):
-    with db() as c:
-        r = c.execute("SELECT v FROM agent_prefs WHERE k=?", (k,)).fetchone()
+    con = db()
+    try:
+        r = con.execute("SELECT v FROM agent_prefs WHERE k=?", (k,)).fetchone()
+    finally:
+        con.close()
     return json.loads(r["v"]) if r else d
 
 
 def pref_set(k, v):
-    with db() as c:
-        c.execute("INSERT OR REPLACE INTO agent_prefs VALUES(?,?)", (k, json.dumps(v, ensure_ascii=False)))
+    con = db()
+    try:
+        con.execute("INSERT OR REPLACE INTO agent_prefs VALUES(?,?)",
+                    (k, json.dumps(v, ensure_ascii=False)))
+        con.commit()
+    finally:
+        con.close()
 
 
 def get_book(bid: str) -> dict:
-    with db() as c:
-        r = c.execute("SELECT book FROM books WHERE id=?", (bid,)).fetchone()
-    if not r:
+    con = db()
+    try:
+        return storage.get_book(con, bid)
+    except KeyError:
         raise KeyError(f"book {bid} not found")
-    return json.loads(r["book"])
+    finally:
+        con.close()
 
 
-def put_book(book: dict, params: dict) -> str:
-    bid = str(book.get("uic") or "").lower()
-    with db() as c:
-        ok = len(bid) == 12 and all(ch in "0123456789abcdef" for ch in bid)
-        while (not ok) or c.execute("SELECT 1 FROM books WHERE id=?", (bid,)).fetchone():
-            bid = uuid.uuid4().hex[:12]
-            ok = True
-        book["uic"] = bid
-        c.execute("INSERT INTO books VALUES(?,?,?,?,?)",
-                  (bid, book["created"], book["title"],
-                   json.dumps(params, ensure_ascii=False),
-                   json.dumps(book, ensure_ascii=False)))
-    return bid
+def put_book(book: dict, params: dict, model_state: Optional[dict] = None) -> str:
+    con = db()
+    try:
+        return storage.put_book(con, book, params, model_state)
+    finally:
+        con.close()
 
 
 # --------------------------------------------------------------------------- #
@@ -221,10 +218,11 @@ def t_generate(ctx, counts=None, lang=None, theme=None, page_size="A4", seed=Non
     cfg = ai or ctx.get("ai", {})
     ai_obj = AI(cfg.get("backend", "local"), cfg.get("model", ""), cfg.get("base_url", ""),
                 cfg.get("api_key", ""), cfg.get("gguf_path", ""))
-    book = generate_book(params, load_model(), ai_obj)
-    bid = put_book(book, params)
+    mdl = load_model()
+    book = generate_book(params, mdl, ai_obj)
+    bid = put_book(book, params, mdl.state())
     pref_set("defaults", dict(counts=counts, lang=lang, theme=theme))
-    return {"ok": True, "id": bid, "uic": uic_display(bid), "pages": book["pages"], "code": book["code"],
+    return {"ok": True, "id": bid, "uic": uic_display(bid), "pages": book["pages"],
             "seed": book["seed"], "build_ms": book["build_ms"],
             "missions": [{"no": m["no"], "difficulty": m["difficulty"],
                           "name": m["name_ta"] if lang == "ta" else m["name_en"],
@@ -237,7 +235,10 @@ def t_generate(ctx, counts=None, lang=None, theme=None, page_size="A4", seed=Non
 def t_validate(ctx, id=None, **_):
     if not id:
         return {"ok": False, "error": "id required"}
-    book = get_book(id)
+    try:
+        book = get_book(id)
+    except (KeyError, RuntimeError) as exc:
+        return {"ok": False, "error": str(exc)}
     report, bad = [], 0
     for m in book["missions"]:
         errs = verify_mission(m)
@@ -250,21 +251,26 @@ def t_validate(ctx, id=None, **_):
 def t_export(ctx, id=None, formats=None, engine="auto", **_):
     if not id:
         return {"ok": False, "error": "id required"}
-    book = get_book(id)
+    try:
+        book = get_book(id)
+    except (KeyError, RuntimeError) as exc:
+        return {"ok": False, "error": str(exc)}
     formats = formats or pref_get("formats", ["pdf", "html"])
+    if isinstance(formats, str):
+        formats = [formats]
+    formats = [str(f).lower() for f in formats]
     out_dir = EXPORT_DIR / id
     out_dir.mkdir(parents=True, exist_ok=True)
     files, notes = [], []
     for fmt in formats:
         try:
+            if fmt in ("md", "markdown", "json"):
+                notes.append(f"format {fmt} is not supported (only html, pdf)")
+                continue
             if fmt == "pdf":
                 data, ext, mime = to_pdf(book, engine), "pdf", "application/pdf"
             elif fmt == "html":
                 data, ext, mime = to_html(book).encode(), "html", "text/html"
-            elif fmt in ("md", "markdown"):
-                data, ext, mime = to_markdown(book).encode(), "md", "text/markdown"
-            elif fmt == "json":
-                data, ext, mime = to_json(book).encode(), "json", "application/json"
             else:
                 notes.append(f"unknown format {fmt}")
                 continue
@@ -286,18 +292,30 @@ def t_export(ctx, id=None, formats=None, engine="auto", **_):
                     notes.append("PDF unavailable → exported HTML instead")
                 except Exception as exc2:               # noqa: BLE001
                     notes.append(f"html fallback: {exc2}")
-    pref_set("formats", [f["fmt"] for f in files] or formats)
+    dedup = {}
+    for f in files:
+        dedup[f["file"]] = f
+    files = list(dedup.values())
+    saved = [f["fmt"] for f in files] or [f for f in formats if f in ("pdf", "html")] or ["pdf", "html"]
+    pref_set("formats", saved)
     return {"ok": bool(files), "id": id, "files": files, "notes": notes}
 
 
 def t_inspect(ctx, id=None, idx=0, reveal=False, **_):
     if not id:
         return {"ok": False, "error": "id required"}
-    book = get_book(id)
+    try:
+        book = get_book(id)
+    except (KeyError, RuntimeError) as exc:
+        return {"ok": False, "error": str(exc)}
     m = book["missions"][int(idx)]
+    ql = "ta" if book.get("lang") == "ta" else "en"
     out = {"no": m["no"], "difficulty": m["difficulty"], "n": m["n"],
-           "name": m["name_ta"], "name_en": m["name_en"],
-           "question": m["base"]["q_ta"], "topic": m["base"]["topic_ta"],
+           "name": m["name_ta"] if ql == "ta" else m["name_en"],
+           "name_ta": m["name_ta"], "name_en": m["name_en"],
+           "question": m["base"]["q_" + ql],
+           "hint": m["base"].get("hint_" + ql, ""),
+           "topic": m["base"]["topic_" + ql],
            "rules": [f"K{i+1} = K{i} {op['label']}" for i, op in enumerate(m["ops"])],
            "links": len(m["keys"]), "limit": m["limit"], "gold": m["gold"],
            "guards": len(m["guards"]), "score": m["difficulty_score"]}
@@ -308,32 +326,47 @@ def t_inspect(ctx, id=None, idx=0, reveal=False, **_):
 
 
 def t_list(ctx, limit=12, **_):
-    with db() as c:
-        rows = c.execute("SELECT id,created,title,params FROM books ORDER BY created DESC LIMIT ?",
-                         (int(limit),)).fetchall()
-    return {"ok": True, "books": [{"id": r["id"], "title": r["title"], "created": r["created"],
-                                   "counts": json.loads(r["params"]).get("counts", {})} for r in rows]}
+    con = db()
+    try:
+        books = storage.list_books(con, int(limit))
+    finally:
+        con.close()
+    return {"ok": True, "books": [{"id": b["id"], "uic": uic_display(b["id"]),
+                                   "title": b["title"], "created": b["created"],
+                                   "counts": b.get("counts", {}), "lang": b.get("lang"),
+                                   "theme": b.get("theme")} for b in books]}
 
 
 def t_delete(ctx, id=None, **_):
-    with db() as c:
-        c.execute("DELETE FROM books WHERE id=?", (id,))
-    return {"ok": True, "deleted": id}
+    con = db()
+    try:
+        removed = storage.delete_book(con, id or "")
+    finally:
+        con.close()
+    return {"ok": True, "deleted": id, "removed": bool(removed)}
 
 
 def t_rate(ctx, id=None, idx=0, rating="right", **_):
-    book = get_book(id)
-    m = book["missions"][int(idx)]
-    target = {"easy": 0.20, "right": 0.55, "hard": 0.88}.get(rating, 0.55)
-    mdl = load_model()
-    before = mdl.predict(m)
-    mdl.update(m, target)
-    save_model(mdl)
-    with db() as c:
-        c.execute("INSERT INTO ratings(book_id,idx,target,score,ts) VALUES(?,?,?,?,?)",
-                  (id, int(idx), target, before, int(time.time())))
-    return {"ok": True, "before": round(before, 4), "after": round(mdl.predict(m), 4),
-            "trained": mdl.n, "loss": round(mdl.loss, 5)}
+    con = db()
+    try:
+        try:
+            book = storage.get_book(con, id or "")
+            m = book["missions"][int(idx)]
+        except Exception as exc:                        # noqa: BLE001
+            return {"ok": False, "error": f"book/mission not found: {exc}"}
+        target = {"easy": 0.20, "right": 0.55, "hard": 0.88}.get(rating, 0.55)
+        mdl = storage.load_model(con)
+        before = mdl.predict(m)
+        mdl.update(m, target)
+        storage.save_model(con, mdl)
+        con.execute("INSERT INTO ratings(book_id,idx,target,score,ts) VALUES(?,?,?,?,?)",
+                    (id, int(idx), target, before, int(time.time())))
+        con.commit()
+        after = mdl.predict(m)
+        return {"ok": True, "before": round(before, 4), "after": round(after, 4),
+                "trained": mdl.n, "loss": round(mdl.loss, 5)}
+    finally:
+        con.close()
 
 
 def t_model_state(ctx, **_):
@@ -373,13 +406,13 @@ def t_health(ctx, **_):
 
 
 TOOLS: Dict[str, Tool] = {
-    "book.generate": Tool("book.generate", "Create a validated puzzle book",
+    "book.generate": Tool("book.generate", "Create a validated puzzle book (stores compact key book only)",
                           {"counts": "{easy,medium,hard}", "lang": "ta|en", "theme": "light|dark|ink",
                            "page_size": "A4|Letter", "seed": "int", "title": "str", "owner": "str",
                            "grid": "0=auto", "autotune": "bool", "shuffle": "bool"}, t_generate),
     "book.validate": Tool("book.validate", "Re-check invariants V1–V15", {"id": "book id"}, t_validate),
-    "book.export": Tool("book.export", "Write PDF/HTML/MD/JSON files",
-                        {"id": "book id", "formats": "[pdf,html,md,json]", "engine": "auto|playwright|weasyprint|reportlab"}, t_export),
+    "book.export": Tool("book.export", "Write PDF/HTML files",
+                        {"id": "book id", "formats": "[pdf,html]", "engine": "auto|playwright|weasyprint|reportlab"}, t_export),
     "book.inspect": Tool("book.inspect", "Show one mission (answers hidden unless reveal)",
                          {"id": "book id", "idx": "int", "reveal": "bool"}, t_inspect),
     "book.list": Tool("book.list", "Library", {"limit": "int"}, t_list),
@@ -451,12 +484,11 @@ class LocalPlanner:
             seed = re.search(r"seed\s*[:=]?\s*(\d+)", t)
             owner = re.search(r"(?:owner|commander|name|பெயர்)\s*[:=]\s*([\w ]{2,30})", text, re.I)
             title = re.search(r'title\s*[:=]\s*"([^"]{2,60})"', text, re.I)
-            fmts = [f for f, pat in (("pdf", r"pdf"), ("html", r"html|web"),
-                                     ("md", r"\bmd\b|markdown"), ("json", r"json"))
+            fmts = [f for f, pat in (("pdf", r"pdf"), ("html", r"html|web"))
                     if re.search(pat, t)]
             if re.search(r"(all formats|எல்லா வடிவ|everything)", t):
-                fmts = ["pdf", "html", "md", "json"]
-            fmts = fmts or pref_get("formats", ["pdf", "html"])
+                fmts = ["pdf", "html"]
+            fmts = [f for f in (fmts or pref_get("formats", ["pdf", "html"])) if f in ("pdf", "html")] or ["pdf", "html"]
             args = dict(counts=counts, lang=lang, theme=theme,
                         page_size="Letter" if re.search(r"letter", t) else "A4",
                         seed=int(seed.group(1)) if seed else None,
@@ -494,6 +526,7 @@ class LLMPlanner:
             "Rules: max 6 steps. Use book.generate then book.validate then book.export. "
             'Use "$last_id" for the id of a freshly generated book. '
             "counts keys are easy/medium/hard integers. lang is en (default) or ta. theme is light/dark/ink. "
+            "Export formats are only pdf and/or html (md and json are not supported). "
             "Never invent tools. Never output prose outside JSON.\n\n"
             f"User request: {text}"
         )
@@ -596,19 +629,35 @@ class Agent:
                    "files": next((r["result"].get("files", []) for r in reversed(results)
                                   if r["tool"] == "book.export"), []),
                    "pages": next((r["result"].get("pages") for r in results
-                                  if r["tool"] == "book.generate"), None),
-                   "code": next((r["result"].get("code") for r in results
-                                 if r["tool"] == "book.generate"), None)}
-        with db() as c:
-            c.execute("INSERT OR REPLACE INTO agent_runs VALUES(?,?,?,?,?,?)",
-                      (run_id, int(time.time()), text, json.dumps(plan, ensure_ascii=False),
-                       json.dumps(summary, ensure_ascii=False), int(ok_all)))
+                                  if r["tool"] == "book.generate"), None)}
+        con = db()
+        try:
+            con.execute("INSERT OR REPLACE INTO agent_runs VALUES(?,?,?,?,?,?)",
+                        (run_id, int(time.time()), text, json.dumps(plan, ensure_ascii=False),
+                         json.dumps(summary, ensure_ascii=False), int(ok_all)))
+            con.commit()
+        finally:
+            con.close()
         yield {"type": "done", **summary}
 
 
 def history(limit=20):
-    with db() as c:
-        rows = c.execute("SELECT id,ts,request,result,ok FROM agent_runs ORDER BY ts DESC LIMIT ?",
-                         (int(limit),)).fetchall()
-    return [{"id": r["id"], "ts": r["ts"], "request": r["request"],
-             "result": json.loads(r["result"]), "ok": bool(r["ok"])} for r in rows]
+    con = db()
+    try:
+        rows = con.execute("SELECT id,ts,request,result,ok FROM agent_runs ORDER BY ts DESC LIMIT ?",
+                           (int(limit),)).fetchall()
+    finally:
+        con.close()
+    out = []
+    for r in rows:
+        try:
+            res = json.loads(r["result"])
+        except Exception:                                  # noqa: BLE001
+            res = {}
+        if isinstance(res, dict):
+            res.pop("code", None)
+        else:
+            res = {}
+        out.append({"id": r["id"], "ts": r["ts"], "request": r["request"],
+                    "result": res, "ok": bool(r["ok"])})
+    return out

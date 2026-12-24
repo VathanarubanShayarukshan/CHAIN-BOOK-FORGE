@@ -27,6 +27,12 @@ def build_app():
     from fastapi.responses import JSONResponse
 
     try:
+        import storage
+        storage.ensure_migrated()
+    except Exception as exc:                                 # noqa: BLE001
+        print(f"  [warn] storage migration: {exc}")
+
+    try:
         from app import app                                  # main FastAPI app
         print("  [ok] main app loaded (app.py)")
     except Exception as exc:                                 # noqa: BLE001

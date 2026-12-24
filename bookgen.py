@@ -24,7 +24,7 @@ import uuid
 from dataclasses import dataclass, field, asdict
 from typing import Dict, List, Optional, Tuple
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 KEY_MIN, KEY_MAX = 3, 99
 
 # --------------------------------------------------------------------------- #
@@ -48,105 +48,165 @@ def nbrs(p: Coord, n: int) -> List[Coord]:
 
 # --------------------------------------------------------------------------- #
 #  Grade-9 base-key question bank (every answer is a positive integer)
+#  Every question is a clear, single-step Grade-9 question with a printed
+#  hint (formula reminder) so a student can solve it without guesswork.
+#  Difficulty comes from the MAP (guards, river, blocks, chain length), never
+#  from harder gate maths.
 # --------------------------------------------------------------------------- #
+def _q_dict(topic_ta, topic_en, q_ta, q_en, a, hint_ta, hint_en):
+    return dict(topic_ta=topic_ta, topic_en=topic_en, q_ta=q_ta, q_en=q_en,
+                a=a, hint_ta=hint_ta, hint_en=hint_en)
+
+
 def _q_percentage(rng: random.Random, lang: str):
     p = rng.choice([10, 20, 25, 50, 75])
-    whole = rng.choice([4, 8, 12, 16, 20, 24, 36, 40, 44, 60, 80])
-    while (whole * p) % 100:
-        whole += 4
-    ans = whole * p // 100
-    ta = f"{whole} இல் {p}% = ?"
-    en = f"{p}% of {whole} = ?"
-    return dict(topic_ta="சதவீதம்", topic_en="Percentage", q_ta=ta, q_en=en, a=ans)
+    whole = rng.choice([40, 60, 80, 120])
+    ans = whole * p // 100                        # 4 .. 90
+    return _q_dict(
+        "சதவீதம்", "Percentage",
+        f"{whole} இன் {p}% = ?", f"What is {p}% of {whole}?", ans,
+        f"{whole} இன் {p}% = ({p} ÷ 100) × {whole}",
+        f"{p}% of {whole} = ({p} ÷ 100) × {whole}")
 
 
 def _q_mean(rng: random.Random, lang: str):
     a = rng.randint(2, 12)
-    d = rng.randint(1, 6)
-    nums = [a, a + d, a + 2 * d]
+    d = rng.randint(2, 6)
     ans = a + d
-    s = ", ".join(map(str, nums))
-    return dict(topic_ta="சராசரி", topic_en="Mean",
-                q_ta=f"{s} இன் சராசரி = ?", q_en=f"mean({s}) = ?", a=ans)
+    return _q_dict(
+        "சராசரி", "Mean",
+        f"{a}, {a + d}, {a + 2 * d} இன் சராசரி = ?",
+        f"Find the mean of {a}, {a + d}, {a + 2 * d}.", ans,
+        "சராசரி = (எண்களின் கூட்டல்) ÷ (எண்களின் எண்ணிக்கை)",
+        "mean = (sum of the numbers) ÷ (how many numbers)")
 
 
 def _q_pyth(rng: random.Random, lang: str):
     a, b, c = rng.choice([(3, 4, 5), (6, 8, 10), (5, 12, 13), (9, 12, 15),
                           (8, 15, 17), (12, 16, 20), (7, 24, 25), (20, 21, 29)])
     if rng.random() < 0.5:
-        return dict(topic_ta="பிதாகரஸ்", topic_en="Pythagoras",
-                    q_ta=f"{a}² + {b}² = c² → c = ?", q_en=f"{a}² + {b}² = c² → c = ?", a=c)
-    return dict(topic_ta="பிதாகரஸ்", topic_en="Pythagoras",
-                q_ta=f"a² + {b}² = {c}² → a = ?", q_en=f"a² + {b}² = {c}² → a = ?", a=a)
+        return _q_dict(
+            "பிதாகரஸ்", "Pythagoras",
+            f"செங்கோண முக்கோணத்தின் பக்கங்கள் {a} cm, {b} cm. கர்ணம் c = ?",
+            f"A right-angled triangle has legs {a} cm and {b} cm. Find the hypotenuse c.",
+            c, "பிதாகரஸ் தேற்றம்: a² + b² = c²", "Pythagoras: a² + b² = c²")
+    return _q_dict(
+        "பிதாகரஸ்", "Pythagoras",
+        f"செங்கோண முக்கோணத்தின் கர்ணம் {c} cm, ஒரு பக்கம் {a} cm. மற்ற பக்கம் b = ?",
+        f"A right-angled triangle has hypotenuse {c} cm and one leg {a} cm. Find the other leg b.",
+        b, "பிதாகரஸ் தேற்றம்: a² + b² = c²  →  b² = c² − a²",
+        "Pythagoras: a² + b² = c²  →  b² = c² − a²")
 
 
 def _q_indices(rng: random.Random, lang: str):
     base = rng.choice([2, 3, 5])
-    m, n = rng.randint(1, 3), rng.randint(1, 3)
-    if rng.random() < 0.5:
-        return dict(topic_ta="சுட்டிகள்", topic_en="Indices",
-                    q_ta=f"{base}^{m} * {base}^{n} = {base}^? → ? = ?",
-                    q_en=f"{base}^{m} * {base}^{n} = {base}^? → ? = ?", a=m + n)
-    val = base ** m + base ** n
-    return dict(topic_ta="சுட்டிகள்", topic_en="Indices",
-                q_ta=f"{base}^{m} + {base}^{n} = ?", q_en=f"{base}^{m} + {base}^{n} = ?", a=val)
+    if rng.random() < 0.5:                       # multiplication law
+        m, n = rng.randint(2, 5), rng.randint(2, 5)
+        return _q_dict(
+            "சுட்டிகள்", "Indices",
+            f"எளிமைப்படுத்துக: {base}^{m} × {base}^{n} = {base}^k  →  k = ?",
+            f"Simplify: {base}^{m} × {base}^{n} = {base}^k. Find k.", m + n,
+            "aᵐ × aⁿ = aᵐ⁺ⁿ  (அடிமானம் மாறாது, அடுக்குகளைக் கூட்டு)",
+            "aᵐ × aⁿ = aᵐ⁺ⁿ  (same base → add the powers)")
+    m = rng.choice([4, 5, 6])                    # division law
+    d = rng.choice([2, 3])
+    n = m - d                                    # ≥ 1
+    return _q_dict(
+        "சுட்டிகள்", "Indices",
+        f"எளிமைப்படுத்துக: {base}^{m} ÷ {base}^{n} = {base}^k  →  k = ?",
+        f"Simplify: {base}^{m} ÷ {base}^{n} = {base}^k. Find k.", d,
+        "aᵐ ÷ aⁿ = aᵐ⁻ⁿ  (அடிமானம் மாறாது, அடுக்குகளைக் கழி)",
+        "aᵐ ÷ aⁿ = aᵐ⁻ⁿ  (same base → subtract the powers)")
 
 
 def _q_identity(rng: random.Random, lang: str):
     a = rng.randint(2, 9)
     if rng.random() < 0.5:
-        return dict(topic_ta="முற்றொருமை", topic_en="Identity",
-                    q_ta=f"(x+{a})(x−{a}) = x² − ?", q_en=f"(x+{a})(x−{a}) = x² − ?", a=a * a)
-    return dict(topic_ta="முற்றொருமை", topic_en="Identity",
-                q_ta=f"(x+{a})² = x² + {2*a}x + ?", q_en=f"(x+{a})² = x² + {2*a}x + ?", a=a * a)
+        return _q_dict(
+            "முற்றொருமை", "Identity",
+            f"(x + {a})(x − {a}) = x² − ___ . கோடிட்ட இடத்தில் வரும் எண் = ?",
+            f"(x + {a})(x − {a}) = x² − ___. Find the missing number.", a * a,
+            "(x + a)(x − a) = x² − a²  (a இன் வர்க்கம்)",
+            "(x + a)(x − a) = x² − a²  (square of a)")
+    return _q_dict(
+        "முற்றொருமை", "Identity",
+        f"(x + {a})² = x² + {2 * a}x + ___ . கோடிட்ட இடத்தில் வரும் எண் = ?",
+        f"(x + {a})² = x² + {2 * a}x + ___. Find the missing number.", a * a,
+        "(x + a)² = x² + 2ax + a²  (கடைசி எண் = a²)",
+        "(x + a)² = x² + 2ax + a²  (last number = a²)")
 
 
 def _q_linear(rng: random.Random, lang: str):
     a = rng.randint(2, 6)
-    x = rng.randint(2, 12)
-    b = rng.randint(1, 15)
+    x = rng.randint(3, 12)
+    b = rng.randint(1, 12)
     c = a * x + b
-    return dict(topic_ta="சமன்பாடு", topic_en="Equation",
-                q_ta=f"{a}x + {b} = {c} → x = ?", q_en=f"{a}x + {b} = {c} → x = ?", a=x)
+    return _q_dict(
+        "சமன்பாடு", "Equation",
+        f"{a}x + {b} = {c} எனில் x = ?", f"Solve for x: {a}x + {b} = {c}", x,
+        f"x = ({c} − {b}) ÷ {a}  (முதலில் {b}-ஐ நகர்த்து, பின் {a}-ஆல் வகு)",
+        f"x = ({c} − {b}) ÷ {a}  (move {b} across, then divide by {a})")
 
 
 def _q_speed(rng: random.Random, lang: str):
     v = rng.choice([4, 5, 6, 8, 10, 12])
-    t = rng.randint(2, 6)
-    d = v * t
-    return dict(topic_ta="வேகம்", topic_en="Speed",
-                q_ta=f"{d} km / {v} km/h = ? மணி", q_en=f"{d} km / {v} km/h = ? h", a=t)
+    t = rng.randint(3, 8)
+    d = v * t                                    # 12 .. 96
+    hint_ta = "வேகம் = தூரம் ÷ நேரம் ; தூரம் = வேகம் × நேரம் ; நேரம் = தூரம் ÷ வேகம்"
+    hint_en = "speed = distance ÷ time ; distance = speed × time ; time = distance ÷ speed"
+    pick = rng.randrange(3)
+    if pick == 0:                                # find speed
+        return _q_dict("வேகம்", "Speed",
+                       f"ஒரு பேருந்து {t} மணி நேரத்தில் {d} km செல்கிறது. அதன் வேகம் (km/h) = ?",
+                       f"A bus travels {d} km in {t} hours. Find its speed in km/h.", v,
+                       hint_ta, hint_en)
+    if pick == 1:                                # find time
+        return _q_dict("வேகம்", "Speed",
+                       f"{d} km தூரத்தை {v} km/h வேகத்தில் செல்ல எத்தனை மணி நேரம் ஆகும்?",
+                       f"A bus travels {d} km at {v} km/h. How many hours does the journey take?", t,
+                       hint_ta, hint_en)
+    return _q_dict("வேகம்", "Speed",             # find distance
+                   f"ஒரு பேருந்து {v} km/h வேகத்தில் {t} மணி நேரம் செல்கிறது. கடந்த தூரம் (km) = ?",
+                   f"A bus travels at {v} km/h for {t} hours. Find the distance in km.", d,
+                   hint_ta, hint_en)
 
 
 def _q_circle(rng: random.Random, lang: str):
     r = rng.choice([7, 14])
-    c = 2 * 22 * r // 7
-    return dict(topic_ta="வட்டம்", topic_en="Circle",
-                q_ta=f"r = {r}, π = 22/7 → சுற்றளவு = ?", q_en=f"r = {r}, pi = 22/7 → C = ?", a=c)
+    c = 2 * 22 * r // 7                          # 44 or 88
+    return _q_dict(
+        "வட்டம்", "Circle",
+        f"ஆரம் r = {r} cm உள்ள வட்டத்தின் சுற்றளவு = ? (π = 22/7)",
+        f"A circle has radius r = {r} cm. Find its circumference. (π = 22/7)", c,
+        "சுற்றளவு C = 2 × π × r = 2 × (22/7) × r",
+        "Circumference C = 2 × π × r = 2 × (22/7) × r")
 
 
 def _q_scale(rng: random.Random, lang: str):
-    cm = rng.choice([2, 4, 6, 8, 10])
-    return dict(topic_ta="அளவுத்திட்டம்", topic_en="Scale",
-                q_ta=f"1 : 50 000 → {cm} cm = ? km", q_en=f"1 : 50 000 → {cm} cm = ? km", a=cm // 2)
+    cm = rng.choice([6, 8, 10])
+    km = cm // 2                                 # 3 .. 5
+    return _q_dict(
+        "அளவுத்திட்டம்", "Scale",
+        f"வரைபட அளவு 1 : 50 000. வரைபடத்தில் {cm} cm என்பது உண்மையில் எத்தனை km?",
+        f"A map scale is 1 : 50 000. What real distance in km is {cm} cm on the map?", km,
+        f"உண்மை நீளம் = {cm} × 50 000 cm ; 100 000 cm = 1 km",
+        f"real length = {cm} × 50 000 cm ; 100 000 cm = 1 km")
 
 
-def _q_stdform(rng: random.Random, lang: str):
-    a = rng.randint(1, 6)
-    b = rng.randint(2, 15)
-    c = rng.randint(1, 25)
-    if lang == "ta":
-        q = f"{a}x² + {b}x + {c} = 0 → c = ?"
-        topic = "நியம வடிவம்"
-    else:
-        q = f"{a}x² + {b}x + {c} = 0 → c = ?"
-        topic = "Standard Form"
-    return dict(topic_ta="நியம வடிவம்", topic_en="Standard Form",
-                q_ta=q, q_en=q, a=c)
+def _q_substitute(rng: random.Random, lang: str):
+    x, y = rng.randint(2, 9), rng.randint(2, 9)
+    a, b = rng.randint(2, 5), rng.randint(2, 5)
+    ans = a * x + b * y                          # 8 .. 90
+    return _q_dict(
+        "பிரதியிடுதல்", "Substitution",
+        f"x = {x}, y = {y} எனில், {a}x + {b}y இன் மதிப்பு = ?",
+        f"If x = {x} and y = {y}, find the value of {a}x + {b}y.", ans,
+        f"பிரதியிடுக: {a}({x}) + {b}({y})",
+        f"Substitute: {a}({x}) + {b}({y})")
 
 
 QUESTION_BANK = [_q_percentage, _q_mean, _q_pyth, _q_indices, _q_identity,
-                 _q_linear, _q_speed, _q_circle, _q_scale, _q_stdform]
+                 _q_linear, _q_speed, _q_circle, _q_scale, _q_substitute]
 
 
 # --------------------------------------------------------------------------- #
@@ -176,13 +236,16 @@ class Op:
         return {"add": 0.15, "sub": 0.2, "mul": 0.5, "div": 0.75}[self.kind]
 
 
+# Difficulty lives in the MAP and RULES only (never in harder gate maths):
+# more guards + sight rays, more blocks/walls/mountains, more forest, longer
+# chain, tighter step slack and a river crossing for medium/hard.
 DIFF_SPEC = {
     "easy":   dict(n=6, chain=5, guards=0, blocks=3, forests=2, river=False,
                    slack=3, kind="simple", target=0.24),
-    "medium": dict(n=7, chain=7, guards=1, blocks=5, forests=2, river=True,
-                   slack=2, kind="mixed", target=0.55),
-    "hard":   dict(n=8, chain=9, guards=2, blocks=8, forests=3, river=True,
-                   slack=1, kind="mixed", target=0.83),
+    "medium": dict(n=7, chain=8, guards=2, blocks=6, forests=3, river=True,
+                   slack=2, kind="mixed", target=0.60),
+    "hard":   dict(n=8, chain=10, guards=3, blocks=10, forests=4, river=True,
+                   slack=1, kind="mixed", target=0.88),
 }
 
 
@@ -909,10 +972,8 @@ if __name__ == "__main__":
     mdl = DifficultyModel()
     bk = generate_book(dict(counts=dict(easy=a.easy, medium=a.medium, hard=a.hard),
                             lang=a.lang, theme=a.theme, seed=a.seed), mdl)
-    from exporters import to_html, to_markdown, to_json, to_pdf, guide_html, guide_pdf
+    from exporters import to_html, to_pdf, guide_html, guide_pdf
     open(a.out + ".html", "w", encoding="utf-8").write(to_html(bk))
-    open(a.out + ".md", "w", encoding="utf-8").write(to_markdown(bk))
-    open(a.out + ".json", "w", encoding="utf-8").write(to_json(bk))
     try:
         open(a.out + ".pdf", "wb").write(to_pdf(bk))
         print("PDF OK")
@@ -927,5 +988,5 @@ if __name__ == "__main__":
         except Exception as e:                          # noqa: BLE001
             print("Guide PDF skipped:", e)
         print(f"Guide HTML -> {gbase}.html")
-    print(f"OK {bk['pages']} pages, {len(bk['missions'])} missions, code {bk['code']}, "
-          f"{bk['build_ms']} ms -> {a.out}.html/.md/.json")
+    print(f"OK {bk['pages']} pages, {len(bk['missions'])} missions, "
+          f"{bk['build_ms']} ms -> {a.out}.html/.pdf")

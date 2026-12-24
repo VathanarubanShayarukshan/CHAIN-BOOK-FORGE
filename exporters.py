@@ -22,6 +22,12 @@ L = {
         seal="முத்திரை (சாவிகளின் கூட்டு)", yoursum="உன் கூட்டு", match="பொருந்தியதா?",
         letter="எழுத்து", subtract="கழிக்க", lastkey="கடைசிச் சாவி",
         code="ரகசியச் சொல்", commander="தளபதி",
+        hint="குறிப்பு",
+        allkeys="அனைத்துச் சாவிகள் (K₀ … Kₙ)", keybook="சாவிப் புத்தகம்",
+        keybooknote="ஒவ்வொரு பணிக்கும் வாயில் விடை K₀ முதல் இறுதிச் சாவி வரை அனைத்துச் சாவிகளும் இங்கே ஒரே அட்டவணையில் தொகுக்கப்பட்டுள்ளன.",
+        diff="நிலை", secretuse="ரகசியச் சொல் = இறுதி விடை. ஒவ்வொரு பணியின் கடைசிச் சாவியிலிருந்து (A=1 … Z=26) ஒரு எழுத்து — அனைத்துப் பணிகளும் முடிந்த பிறகு மட்டும் இங்கே சரிபார்.",
+        grade9note="ஒவ்வொரு வாயில் கேள்வியும் ஒரே படியில் தீர்க்கக்கூடிய தரம் 9 கணக்கு; குறிப்பு வரி கேள்வியிலேயே அச்சிடப்பட்டுள்ளது. கடினத்தன்மை வரைபடத்திலும் விதிகளிலும் மட்டுமே: நீண்ட சங்கிலி, காவலர்கள், ஆறு, தடைகள், குறுகிய படி வரம்பு.",
+        formulanote="10 அடிப்படைச் சூத்திரங்கள் — ஒவ்வொன்றும் எடுத்துக்காட்டுடன்",
         levels={"easy": "😌 எளிது", "medium": "⚔️ நடுத்தரம்", "hard": "🔥 கடினம்"},
         mcnt="பணிகள்", lhint="இந்தப் பிரிவில் உள்ள பணிகள், எண் வரிசையிலேயே தீர்க்கவும்.",
         legend="குறியீடுகள்", forest="காடு — பார்வை தடுப்பு", mtn="மலை — தடை",
@@ -45,7 +51,7 @@ L = {
             "வழி: YOU → 24 → 12 → 7 → 🔒"],
         ck=["பென்சில் + அழிப்பான் தயார் (சாவியை அழிக்காதே!)", "100% அளவில் அச்சிடு — Fit/Shrink வேண்டாம்",
             "✂ கோட்டில் வெட்டி, பணித் தாள்களைத் தனியாக வை", "UIC-ஐ பத்திரமாக வை — பெட்டகத்திற்கு அது தேவை"],
-        wordhint="ஒவ்வொரு பணியின் கடைசிச் சாவியிலிருந்து ஒரு எழுத்து — பெட்டகத்தில் சரிபார்.",
+        wordhint="ரகசியச் சொல் = இறுதி விடை: ஒவ்வொரு பணியின் கடைசிச் சாவியிலிருந்து − கழித்து ஒரு எழுத்து (A=1…Z=26). முடிந்ததும் பெட்டகத்தில் சரிபார்.",
         result="முடிந்ததும்", rfoot="படிகள் ____ · பதக்கம் 🥇 🥈 🥉",
         vaultkick="VERIFY HERE ONLY",
         vaultnote="🔒 இறுதிப் பெட்டகம் (விடைகள்) இந்தப் புத்தகத்தில் இல்லை — புத்தகத்தின் UIC மூலம் சேவையகத்தில் மட்டும் தனியாகப் பெறலாம்.",
@@ -61,6 +67,12 @@ L = {
         seal="Seal (sum of keys)", yoursum="Your sum", match="Match?",
         letter="Letter", subtract="Subtract", lastkey="Last key",
         code="Secret word", commander="Commander",
+        hint="Hint",
+        allkeys="ALL KEYS (K₀ … Kₙ)", keybook="KEY BOOK",
+        keybooknote="Every key for every mission — gate answer K₀ through the last key — is organised in this table.",
+        diff="Level", secretuse="The secret word is the final answer: one letter from each mission's last key (A=1 … Z=26). Check it here only after every mission is done.",
+        grade9note="Every gate question is a single-step Grade 9 question with its hint printed right below the question. Difficulty comes only from the map and rules: longer chain, guards, river, obstacles and a tighter step limit.",
+        formulanote="10 basic formulas — each with a worked example",
         levels={"easy": "😌 EASY", "medium": "⚔️ MEDIUM", "hard": "🔥 HARD"},
         mcnt="Missions", lhint="Solve the missions in this section, in number order.",
         legend="Legend", forest="Forest — blocks sight", mtn="Mountain — blocked",
@@ -84,20 +96,69 @@ L = {
             "Route: YOU → 24 → 12 → 7 → 🔒"],
         ck=["Pencil + eraser ready (never erase a key!)", "Print at 100% — no fit-to-page shrinking",
             "Cut sheets on the ✂ lines, keep them together", "Keep your UIC safe — you need it for the Vault"],
-        wordhint="One letter from each mission's last key — verify in the Vault.",
+        wordhint="Secret word = the final answer: subtract to get one letter from each mission's last key (A=1 … Z=26). Verify it in the Vault when done.",
         result="When done", rfoot="Steps ____ · Medal 🥇 🥈 🥉",
         vaultkick="VERIFY HERE ONLY",
         vaultnote="🔒 The Vault (answers) is not in this book — retrieve it separately on the server with this book's UIC.",
     ),
 }
 
+# Grade-9 formula sheet — one row per gate topic with a worked example.
+# Every gate question in the book is a single-step application of one of these.
 FORMULAS = [
-    ("Pythagoras", "a² + b² = c²"), ("Identity", "(a+b)² = a² + 2ab + b²"),
-    ("Difference", "a² − b² = (a+b)(a−b)"), ("Indices", "aᵐ * aⁿ = aᵐ⁺ⁿ ; aᵐ / aⁿ = aᵐ⁻ⁿ"),
-    ("Speed", "speed = distance / time"), ("Percent", "% = part / whole * 100"),
-    ("Mean", "mean = sum / count"), ("Circle", "C = 2πr ; A = πr²  (π = 22/7)"),
-    ("Scale", "1 : 50 000 → 1 cm = 0.5 km"),
+    dict(name_ta="சதவீதம்", name_en="Percentage",
+         f_ta="N இன் p% = (p ÷ 100) × N", f_en="p% of N = (p ÷ 100) × N",
+         ex_ta="எ.கா. 80 இன் 25% = (25 ÷ 100) × 80 = 20",
+         ex_en="e.g. 25% of 80 = (25 ÷ 100) × 80 = 20"),
+    dict(name_ta="சராசரி", name_en="Mean",
+         f_ta="சராசரி = (எண்களின் கூட்டல்) ÷ (எண்களின் எண்ணிக்கை)", f_en="mean = sum of numbers ÷ how many numbers",
+         ex_ta="எ.கா. 4, 7, 13 → சராசரி = (4 + 7 + 13) ÷ 3 = 8",
+         ex_en="e.g. 4, 7, 13 → mean = (4 + 7 + 13) ÷ 3 = 8"),
+    dict(name_ta="பிதாகரஸ் தேற்றம்", name_en="Pythagoras",
+         f_ta="செங்கோண முக்கோணம்: a² + b² = c² (c = கர்ணம்)", f_en="Right-angled triangle: a² + b² = c² (c = hypotenuse)",
+         ex_ta="எ.கா. பக்கங்கள் 6, 8 → c² = 36 + 64 = 100 → c = 10",
+         ex_en="e.g. legs 6, 8 → c² = 36 + 64 = 100 → c = 10"),
+    dict(name_ta="சுட்டிகள்", name_en="Indices",
+         f_ta="a^m × a^n = a^(m+n) ; a^m ÷ a^n = a^(m−n)", f_en="a^m × a^n = a^(m+n) ; a^m ÷ a^n = a^(m−n)",
+         ex_ta="எ.கா. 2^3 × 2^1 = 2^(3+1) = 2^4 → k = 4",
+         ex_en="e.g. 2^3 × 2^1 = 2^(3+1) = 2^4 → k = 4"),
+    dict(name_ta="முற்றொருமைகள்", name_en="Identities",
+         f_ta="(x+a)(x−a) = x² − a² ; (x+a)² = x² + 2ax + a²", f_en="(x+a)(x−a) = x² − a² ; (x+a)² = x² + 2ax + a²",
+         ex_ta="எ.கா. (x+5)(x−5) = x² − 25 ; (x+4)² = x² + 8x + 16",
+         ex_en="e.g. (x+5)(x−5) = x² − 25 ; (x+4)² = x² + 8x + 16"),
+    dict(name_ta="நேரியல் சமன்பாடு", name_en="Linear equation",
+         f_ta="ax + b = c → x = (c − b) ÷ a", f_en="ax + b = c → x = (c − b) ÷ a",
+         ex_ta="எ.கா. 3x + 4 = 22 → x = (22 − 4) ÷ 3 = 6",
+         ex_en="e.g. 3x + 4 = 22 → x = (22 − 4) ÷ 3 = 6"),
+    dict(name_ta="வேகம், தூரம், நேரம்", name_en="Speed, distance, time",
+         f_ta="வேகம் = தூரம் ÷ நேரம் ; தூரம் = வேகம் × நேரம் ; நேரம் = தூரம் ÷ வேகம்", f_en="speed = distance ÷ time ; distance = speed × time ; time = distance ÷ speed",
+         ex_ta="எ.கா. 60 km, 4 மணி → வேகம் = 60 ÷ 4 = 15 km/h ; 60 km at 15 km/h → 4 மணி",
+         ex_en="e.g. 60 km in 4 h → speed = 60 ÷ 4 = 15 km/h ; 60 km at 15 km/h → 4 h"),
+    dict(name_ta="வட்டத்தின் சுற்றளவு", name_en="Circumference",
+         f_ta="C = 2 × π × r  (π = 22/7)", f_en="C = 2 × π × r  (π = 22/7)",
+         ex_ta="எ.கா. r = 7 cm → C = 2 × (22/7) × 7 = 44 cm",
+         ex_en="e.g. r = 7 cm → C = 2 × (22/7) × 7 = 44 cm"),
+    dict(name_ta="அளவுத்திட்டம்", name_en="Scale",
+         f_ta="1 : 50 000 → 1 cm = 0.5 km (100 000 cm = 1 km)", f_en="1 : 50 000 → 1 cm = 0.5 km (100 000 cm = 1 km)",
+         ex_ta="எ.கா. 8 cm → 8 × 50 000 = 400 000 cm = 4 km",
+         ex_en="e.g. 8 cm → 8 × 50 000 = 400 000 cm = 4 km"),
+    dict(name_ta="பிரதியிடுதல்", name_en="Substitution",
+         f_ta="x, y மதிப்புகளை கோவையில் பிரதியிடுக", f_en="Put the given x and y values into the expression",
+         ex_ta="எ.கா. x = 4, y = 3 → 2x + 5y = 2(4) + 5(3) = 23",
+         ex_en="e.g. x = 4, y = 3 → 2x + 5y = 2(4) + 5(3) = 23"),
 ]
+
+
+def _formula_name(f, lang):
+    return f["name_ta"] if lang == "ta" else f["name_en"]
+
+
+def _formula_text(f, lang):
+    return f["f_ta"] if lang == "ta" else f["f_en"]
+
+
+def _formula_ex(f, lang):
+    return f["ex_ta"] if lang == "ta" else f["ex_en"]
 
 THEMES = {
     "light": dict(bg="#f5edda", ink="#2a2e21", ink2="#5b5d47", red="#cf3b32",
@@ -124,6 +185,10 @@ def _t(book):
 
 def _q(m, lang):
     return m["base"]["q_ta"] if lang == "ta" else m["base"]["q_en"]
+
+
+def _hint(m, lang):
+    return m["base"].get("hint_ta" if lang == "ta" else "hint_en", "") or ""
 
 
 def _name(m, lang):
@@ -324,10 +389,11 @@ body{font-family:'Noto Sans Tamil','Nirmala UI','Latha',system-ui,sans-serif;bac
 .mmap{flex:0 0 55%;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .mmap svg{height:100%;width:auto;max-width:100%;display:block}
 .mcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
-.mgate{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--card)}
+.mgate{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:8px;padding:3px 8px;background:var(--card)}
 .mgate .gt{flex:1;min-width:0}
 .mgate small{display:block;font-size:8px;letter-spacing:.12em;color:var(--red);font-weight:800}
-.mgate p{font-size:11.5px;font-weight:700;line-height:1.2}
+.mgate p{font-size:10.8px;font-weight:700;line-height:1.18}
+.mgate .ghint{display:block;font-size:7.8px;line-height:1.18;font-weight:700;color:var(--ink2);margin-top:2px}
 .mgate .abox{border:2px solid var(--red);border-radius:6px;min-width:50px;height:30px;padding:0 4px;display:flex;
  align-items:center;justify-content:center;font-size:8.5px;font-weight:800;color:var(--red);text-align:center;
  background:var(--bg);flex:none}
@@ -442,15 +508,28 @@ h3.sec{font-size:15px;font-weight:900;margin:10px 0 7px;border-bottom:2px dotted
 .vwarn{border:3px double var(--red);border-radius:10px;padding:11px;text-align:center;margin-bottom:11px;background:var(--card)}
 .vwarn h3{color:var(--red);font-size:17px;margin-bottom:4px}.vwarn p{font-size:11.5px;color:var(--ink2)}
 .word{display:flex;gap:8px;justify-content:center;margin:12px 0;flex-wrap:wrap}
-.word i{width:44px;height:50px;border:3px solid var(--line);border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;font-style:normal}
+.word i{width:44px;height:50px;border:3px solid var(--line);border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;font-style:normal;position:relative}
+.word i em{position:absolute;top:2px;left:4px;font-style:normal;font-size:7px;font-weight:900;color:var(--ink2);line-height:1}
+.vault.dense .word i em{font-size:5px;top:1px;left:2px}
 .vault table td{padding:2px 3px}
 .vault table td.wr{height:21px}
 .vault .tblwrap{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .vault .tblwrap table{flex:1 1 auto}
 .vault td.seal{font-size:16px;font-weight:900;color:var(--red)}
+.vault .ktab{table-layout:fixed}
+.vault .ktab td,.vault .ktab th{padding:1px 2px;font-size:8.6px}
+.vault .ktab td{height:auto}
+.vault .ktab td.mn{font-weight:900;text-align:left;padding-left:5px;white-space:nowrap}
+.vault .ktab td.k{font-weight:900;background:var(--bg);color:var(--ink)}
+.vault .ktab td.k0{color:var(--red);background:var(--card)}
+.vault .ktab td.miss{color:var(--ink2);opacity:.3}
+.vault .ktab td.kseal{font-weight:900;color:var(--red);background:var(--card)}
+.vault .ktab .dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px;vertical-align:0}
 .vault.dense table{font-size:7.6px;line-height:1.06}
 .vault.dense th{font-size:6.4px;padding:1px 2px}
 .vault.dense td{padding:0 2px}
+.vault.dense .ktab td,.vault.dense .ktab th{font-size:6.7px;padding:0 1px;line-height:1.15}
+.vault.dense .ktab .dot{width:4px;height:4px;margin-right:2px}
 .vault.dense td.seal{font-size:10px}
 .vault.dense table td.wr{height:8px}
 .vault.dense .word{margin:4px 0;gap:5px}
@@ -458,8 +537,16 @@ h3.sec{font-size:15px;font-weight:900;margin:10px 0 7px;border-bottom:2px dotted
 .vault.dense .vwarn{padding:4px 8px;margin-bottom:4px}
 .vault.dense .vwarn h3{font-size:11.5px}
 .vault.dense h3.sec{font-size:10.5px;margin:4px 0 2px;padding-bottom:1px}
-.frow{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:8px;padding:6px 11px;background:var(--card);margin-bottom:6px}
-.frow b{width:130px;font-size:12px}.frow span{font-size:14.5px;font-family:'Times New Roman',serif}
+.vault .vnote{font-size:9.5px;font-weight:700;color:var(--ink2);line-height:1.35;margin:4px 0 6px}
+.vault.dense .vnote{font-size:7.4px;margin:2px 0 3px}
+.vault .wordlbl{font-size:8px;font-weight:800;color:var(--ink2);text-align:center;margin-top:3px}
+.frow{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:8px;padding:5px 10px;background:var(--card);margin-bottom:5px}
+.frow b{width:150px;flex:none;font-size:11px;line-height:1.2}
+.frow .fv{flex:1;min-width:0}
+.frow .ff{display:block;font-size:13px;font-family:'Times New Roman',serif;line-height:1.25}
+.frow .fe{display:block;font-size:9.5px;color:var(--ink2);font-weight:700;margin-top:1px;line-height:1.25}
+.guide-note{font-size:10.5px;line-height:1.4;border-left:4px solid var(--amber);background:var(--card);padding:7px 11px;margin-top:8px;border-radius:0 8px 8px 0;font-weight:600}
+.guide-note b{display:block;font-size:10.5px;letter-spacing:.08em;color:var(--red);margin-bottom:2px}
 .cipher{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin-top:6px}
 .cipher span{border:1.2px solid var(--ink2);border-radius:4px;text-align:center;font-size:9px;font-weight:800;padding:2px;background:var(--card)}
 .ddot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
@@ -598,10 +685,12 @@ def to_html(book: dict, preview=False) -> str:
     # ---- mission sheets: two games per A4 page (cut apart), easy → medium → hard
     def _slot(m, pageno):
         n_ops = max(1, len(m["ops"]))
-        row_h = max(25, min(44, (285 - 15) // n_ops))
+        row_h = max(22, min(44, 256 // n_ops))
         rows = "".join(
             f"<tr><td>{j+1}</td><td class='rule'>K{j} {op['label']}</td><td class='wr' style='height:{row_h}px'></td></tr>"
             for j, op in enumerate(m["ops"]))
+        hint = _hint(m, lang)
+        hint_html = f"<span class='ghint'>💡 {html.escape(hint)}</span>" if hint else ""
         return (
             f"<div class='mslot'>"
             f"<div class='mph'><span class='mkick'><span class='ddot' style='background:{dcol[m['difficulty']]}'></span>{m['difficulty'].upper()}</span>"
@@ -612,7 +701,7 @@ def to_html(book: dict, preview=False) -> str:
             f"<div class='mmap'>{map_svg(m, th, 60)}</div>"
             f"<div class='mcol'>"
             f"<div class='mgate'><div class='gt'><small>{t['gate']} · {m['base']['topic_' + lang]}</small>"
-            f"<p>K₀: {html.escape(_q(m, lang))}</p></div><div class='abox'>K₀<br>___</div></div>"
+            f"<p>K₀: {html.escape(_q(m, lang))}</p>{hint_html}</div><div class='abox'>K₀<br>___</div></div>"
             f"<table><colgroup><col style='width:15%'><col style='width:47%'><col style='width:38%'></colgroup>"
             f"<thead><tr><th>{t['step']}</th><th>{t['rule']}</th><th>{t['key']}</th></tr></thead><tbody>{rows}</tbody></table>"
             f"<div class='warn'>{t['warn']}</div>"
@@ -640,7 +729,13 @@ def to_html(book: dict, preview=False) -> str:
 
 
 def vault_html(book: dict, preview: bool = False) -> str:
-    """Standalone Vault (verification) page — never included in the book exports."""
+    """Standalone Key Book / Vault (verification) page — never included in the book exports.
+
+    Works from the compact key book stored in the database: every mission only needs
+    ``no``, ``difficulty``, ``seal``, ``letter_offset``, ``letter_value``, ``letter`` and
+    ``keys`` (K₀ … Kₙ).  All keys are listed in one organised table, followed by the
+    seal check, the letter check and the secret-word boxes.
+    """
     th = THEMES.get(book.get("theme", "light"), THEMES["light"])
     t = _t(book)
     lang = book.get("lang", "en")
@@ -648,10 +743,15 @@ def vault_html(book: dict, preview: bool = False) -> str:
     css = CSS.replace("SIZE", size)
     vars_ = "".join(f"--{k}:{v};" for k, v in th.items())
     uic = _uic(book)
-    nm = len(book["missions"])
-    dense = " dense" if nm > 16 else ""
-    two = nm > 24                      # 40-mission books: 2-page vault (seal / letter+word)
-    npages = 2 if two else 1
+    missions = sorted(book.get("missions", []), key=lambda m: (m.get("idx", 0), m.get("no", "")))
+    nm = len(missions)
+    maxk = max([len(m.get("keys", [])) for m in missions] or [1])
+    one = nm <= 6
+    three = nm > 24
+    two = (not one) and (not three)
+    npages = 1 if one else (2 if two else 3)
+    dense = " dense" if nm > 12 else ""
+    dcol = {"easy": "var(--olive)", "medium": "var(--amber)", "hard": "var(--red)"}
     out = [f"<!DOCTYPE html><html lang='{lang}'><head><meta charset='utf-8'>",
            f"<meta name='viewport' content='width=device-width,initial-scale=1'>",
            f"<title>🔒 {t['vault']} — {html.escape(book['title'])}</title>",
@@ -660,40 +760,82 @@ def vault_html(book: dict, preview: bool = False) -> str:
         out.append("<div class='noprint' style='position:sticky;top:0;z-index:9;background:#3a1410;color:#ffe3c2;"
                    "padding:10px 16px;font:700 13px system-ui;display:flex;gap:12px;align-items:center'>"
                    f"<span>🔒 {t['vault']} · UIC {uic}</span>"
-                   f"<span style='opacity:.8'>{html.escape(t['nosecret'])}</span>"
+                   f"<span style='opacity:.8'>{nm} {t['mission']} · {npages} {t['page']}</span>"
                    "<button onclick='window.print()' style='margin-left:auto;background:#f0a91f;border:0;"
                    "padding:8px 16px;border-radius:8px;font-weight:800;cursor:pointer'>🖨 Print / PDF</button></div>")
+
+    def _sub(i: int) -> str:
+        return "".join("₀₁₂₃₄₅₆₇₈₉"[int(d)] for d in str(i))
+
+    # ---- ALL KEYS table: K0 .. Kn for every mission, organised by mission number
+    kheads = "".join(f"<th>K{_sub(i)}</th>" for i in range(maxk))
+    kcol = f"{80 / maxk:g}" if maxk else "80"
+    kwidths = "".join(f"<col style='width:{kcol}%'>" for _ in range(maxk))
+    krows = []
+    for m in missions:
+        keys = m.get("keys") or []
+        cells = []
+        for i in range(maxk):
+            if i < len(keys):
+                cells.append(f"<td class='k{' k0' if i == 0 else ''}'>{keys[i]}</td>")
+            else:
+                cells.append("<td class='miss'>·</td>")
+        krows.append(
+            f"<tr><td class='mn'><span class='dot' style='background:{dcol.get(m.get('difficulty'), 'var(--ink2)')}'></span>"
+            f"{t['mission']} {m.get('no', '')}</td>{''.join(cells)}"
+            f"<td class='kseal'>{m.get('seal', '')}</td></tr>")
+    keys_sec = (f"<h3 class='sec'>{t['allkeys']}</h3><p class='vnote'>{t['keybooknote']}</p>"
+                f"<table class='ktab'><colgroup><col style='width:12%'>{kwidths}<col style='width:8%'></colgroup>"
+                f"<thead><tr><th>{t['mission']}</th>{kheads}<th>{t['seal']}</th></tr></thead>"
+                f"<tbody>{''.join(krows)}</tbody></table>")
+
+    # ---- SEAL CHECK: player's sum vs true seal
     vr = "".join(f"<tr><td><b>{t['mission']} {m['no']}</b></td><td class='wr'></td>"
                  f"<td class='seal'>{m['seal']}</td><td class='wr'>☐</td></tr>"
-                 for m in book["missions"])
-    lr = "".join(f"<tr><td>{t['mission']} {m['no']}</td><td class='wr'></td><td>− {m['letter_offset']}</td>"
-                 f"<td class='wr'></td><td class='wr'></td></tr>" for m in book["missions"])
+                 for m in missions)
+    seal_sec = (f"<h3 class='sec'>{t['seal']}</h3>"
+                f"<div class='tblwrap'><table><thead><tr><th>{t['mission']}</th><th>{t['yoursum']}</th>"
+                f"<th>{t['seal']}</th><th>{t['match']}</th></tr></thead><tbody>{vr}</tbody></table></div>")
+
+    # ---- LETTER CHECK: last key − offset = value → letter
+    lr = []
+    for m in missions:
+        keys = m.get("keys") or []
+        last = keys[-1] if keys else m.get("last", "")
+        lr.append(f"<tr><td><b>{t['mission']} {m['no']}</b></td><td><b>{last}</b></td>"
+                  f"<td>− {m['letter_offset']}</td><td><b>{m['letter_value']}</b></td>"
+                  f"<td class='seal'>{m['letter']}</td></tr>")
+    letter_sec = (f"<h3 class='sec'>{t['letter']}</h3>"
+                  f"<div class='tblwrap'><table><thead><tr><th>{t['mission']}</th><th>{t['lastkey']}</th>"
+                  f"<th>{t['subtract']}</th><th>=</th><th>{t['letter']}</th></tr></thead>"
+                  f"<tbody>{''.join(lr)}</tbody></table></div>")
+
+    # ---- SECRET WORD boxes (one per mission) + purpose explanation
+    nword = len(book.get("code") or "") or nm
+    word_boxes = "".join(f"<i><em>{i + 1:02d}</em></i>" for i in range(nword))
+    word_sec = (f"<h3 class='sec'>{t['code']}</h3><div class='word'>{word_boxes}</div>"
+                f"<p class='vnote' style='text-align:center'>{t['secretuse']}</p>")
 
     def _head():
-        return (f"<div class='ph'><div><div class='kick'>VERIFY HERE ONLY · UIC {uic}</div>"
+        return (f"<div class='ph'><div><div class='kick'>VERIFY HERE ONLY · KEY BOOK · UIC {uic}</div>"
                 f"<h2>🔒 {t['vault']}</h2></div>"
                 f"<div style='text-align:right;font-size:9px;font-weight:800;color:var(--ink2);letter-spacing:.06em'>"
                 f"{html.escape(book['title'])}<br>UIC {uic}</div></div>"
                 f"<div class='vwarn'><h3>⛔ {t['nosecret']}</h3></div>")
 
     def _foot(pno):
-        return (f"<div class='pf'><span>CHAIN KEY · {t['vault']} · UIC {uic}</span>"
+        return (f"<div class='pf'><span>CHAIN KEY · {t['keybook']} · UIC {uic}</span>"
                 f"<span>{t['page']} {pno} {t['of']} {npages}</span></div>")
 
-    seal_sec = (f"<h3 class='sec'>{t['seal']}</h3>"
-                f"<div class='tblwrap'><table><thead><tr><th>{t['mission']}</th><th>{t['yoursum']}</th>"
-                f"<th>{t['seal']}</th><th>{t['match']}</th></tr></thead><tbody>{vr}</tbody></table></div>")
-    letter_sec = (f"<h3 class='sec'>{t['letter']}</h3>"
-                  f"<div class='tblwrap'><table><thead><tr><th>{t['mission']}</th><th>{t['lastkey']}</th>"
-                  f"<th>{t['subtract']}</th><th>=</th><th>{t['letter']}</th></tr></thead>"
-                  f"<tbody>{lr}</tbody></table></div>")
-    word_sec = (f"<h3 class='sec'>{t['code']}</h3><div class='word'>"
-                + "".join("<i></i>" for _ in book["code"]) + "</div>")
-    if two:
-        out.append(f"<section class='page vault{dense}'>{_head()}{seal_sec}{_foot(1)}</section>")
-        out.append(f"<section class='page vault{dense}'>{_head()}{letter_sec}{word_sec}{_foot(2)}</section>")
+    pages = []
+    if one:
+        pages = [keys_sec + seal_sec + letter_sec + word_sec]
+    elif two:
+        pages = [keys_sec + seal_sec, letter_sec + word_sec]
     else:
-        out.append(f"<section class='page vault{dense}'>{_head()}{seal_sec}{letter_sec}{word_sec}{_foot(1)}</section>")
+        pages = [keys_sec, seal_sec, letter_sec + word_sec]
+    for i, body in enumerate(pages, 1):
+        out.append(f"<section class='page vault{dense}'>{_head()}{body}{_foot(i)}</section>")
     out.append("</body></html>")
     return "".join(out)
 
@@ -918,14 +1060,22 @@ def guide_html(lang: str = "en", theme: str = "light") -> str:
                f"<div class='cards'>"
                + "".join(f"<div class='card'><span class='n'>{i+1}</span><b>{t['s'+str(i+1)]}</b><p>{t['s'+str(i+1)+'d']}</p></div>"
                          for i in range(4))
-               + f"</div><h3 class='sec'>{t['legend']}</h3><div class='leg'>"
+               + f"</div><div class='guide-note'><b>🎓 GRADE 9</b>{t['grade9note']}</div>"
+               f"<h3 class='sec'>{t['legend']}</h3><div class='leg'>"
                + "".join(f"<span>{t[k]}</span>" for k in ("forest", "mtn", "river", "bridge", "wall", "sight", "vaultc"))
-               + f"</div><div class='warn'>{t['warn']}</div>"
+               + f"</div><div class='guide-note'><b>🔑 {t['code']}</b>{t['secretuse']}</div>"
+               f"<div class='warn'>{t['warn']}</div>"
                f"<div class='pf'><span>CHAIN KEY GUIDE</span><span>{t['page']} 1 {t['of']} 2</span></div></section>")
     # Formula page
-    out.append(f"<section class='page'><div class='ph'><div><div class='kick'>GRADE 9</div>"
+    frows = "".join(
+        f"<div class='frow'><b>{_formula_name(f, lang)}</b><div class='fv'>"
+        f"<span class='ff'>{_formula_text(f, lang)}</span>"
+        f"<span class='fe'>{_formula_ex(f, lang)}</span></div></div>"
+        for f in FORMULAS)
+    out.append(f"<section class='page'><div class='ph'><div><div class='kick'>GRADE 9 · GATE HINTS</div>"
                f"<h2>{t['formula']}</h2></div></div>"
-               + "".join(f"<div class='frow'><b>{a}</b><span>{b}</span></div>" for a, b in FORMULAS)
+               f"<p class='guide-note' style='margin-top:0;margin-bottom:7px'>{t['formulanote']}</p>"
+               + frows
                + "<h3 class='sec'>A=1 … Z=26</h3><div class='cipher'>"
                + "".join(f"<span>{chr(65+i)}<br>{i+1}</span>" for i in range(26))
                + f"</div><div class='pf'><span>CHAIN KEY GUIDE</span><span>{t['page']} 2 {t['of']} 2</span></div></section>")
@@ -1026,16 +1176,44 @@ def _reportlab_guide_pdf(lang: str, theme: str) -> bytes:
     c.setFont("Helvetica", 9.5); c.setFillColor(INK2)
     for k in ("forest", "mtn", "river", "bridge", "wall", "sight", "vaultc"):
         c.drawString(M, y, "- " + _ascii(t[k])); y -= 14
+    y -= 10
+    c.setFillColor(RED); c.setFont("Helvetica-Bold", 11); c.drawString(M, y, "SECRET WORD"); y -= 16
+    c.setFillColor(INK2); c.setFont("Helvetica", 9.5)
+    line = ""
+    for w_ in _ascii(t["secretuse"]).split():
+        test = (line + " " + w_).strip()
+        if c.stringWidth(test, "Helvetica", 9.5) > W - 2 * M:
+            c.drawString(M, y, line); y -= 13; line = w_
+        else:
+            line = test
+    if line:
+        c.drawString(M, y, line)
+    y -= 24
+    c.setFillColor(INK2); c.setFont("Helvetica", 9)
+    line = ""
+    for w_ in _ascii(t["grade9note"]).split():
+        test = (line + " " + w_).strip()
+        if c.stringWidth(test, "Helvetica", 9) > W - 2 * M:
+            c.drawString(M, y, line); y -= 12; line = w_
+        else:
+            line = test
+    if line:
+        c.drawString(M, y, line)
     c.showPage()
 
     # Page 2: Formulas
-    page_bg(); header("GRADE 9", t["formula"], 2)
+    page_bg(); header("GRADE 9 · GATE HINTS", t["formula"], 2)
     y = H - M - 55
-    for a, b in FORMULAS:
-        box(M, y - 26, W - 2 * M, 26)
-        c.setFillColor(INK); c.setFont("Helvetica-Bold", 10); c.drawString(M + 10, y - 17, _ascii(a))
-        c.setFont("Helvetica", 12); c.drawString(M + 130, y - 17, _ascii(b)); y -= 32
-    y -= 10; c.setFont("Helvetica-Bold", 12); c.setFillColor(INK); c.drawString(M, y, "CIPHER A=1 ... Z=26"); y -= 20
+    for f in FORMULAS:
+        box(M, y - 34, W - 2 * M, 34)
+        c.setFillColor(INK); c.setFont("Helvetica-Bold", 9.5)
+        c.drawString(M + 10, y - 14, _ascii(_formula_name(f, lang)))
+        c.setFont("Helvetica", 11)
+        c.drawString(M + 150, y - 14, _ascii(_formula_text(f, lang)))
+        c.setFillColor(INK2); c.setFont("Helvetica", 7.6)
+        c.drawString(M + 150, y - 27, _ascii(_formula_ex(f, lang)))
+        y -= 40
+    y -= 8; c.setFont("Helvetica-Bold", 12); c.setFillColor(INK); c.drawString(M, y, "CIPHER A=1 ... Z=26"); y -= 20
     for i in range(26):
         x = M + (i % 13) * ((W - 2 * M) / 13); yy = y - (i // 13) * 22
         box(x, yy - 18, (W - 2 * M) / 13 - 3, 18, lw=1)
@@ -1278,7 +1456,7 @@ def _reportlab_pdf(book: dict) -> bytes:
         c.setFillColor(INK2); c.setFont("Helvetica-Bold", 4.6 if nmiss > 24 else 5.2)
         c.drawString(bx_ + 1.7, by_ + wbw - (5.0 if nmiss > 24 else 5.8), str(order[i]["no"]))
     boxes_bot = boxes_top - wtot
-    hint = "One letter from each mission's last key - verify in the Vault."
+    hint = "Secret word = final answer: one letter from each last key (A-Z). Verify in Vault."
     hf = fit_size(hint, "Helvetica-Bold", 5.7, idx_w - 24, 4.6)
     c.setFillColor(INK2); c.setFont("Helvetica-Bold", hf)
     c.drawCentredString(CM + idx_w / 2, boxes_bot - 6.0, hint)
@@ -1635,23 +1813,29 @@ def _reportlab_pdf(book: dict) -> bytes:
 
         # ---- right column: gate, narrow rule table, warning, step track, medals
         ry = content_top
-        box(tx, ry - 34, rw, 34, stroke=AMB, lw=1.3, r=5)
+        gate_h = 48 if m["base"].get("hint_en") else 36
+        box(tx, ry - gate_h, rw, gate_h, stroke=AMB, lw=1.3, r=5)
         c.setFillColor(RED); c.setFont("Helvetica-Bold", 5.9)
         c.drawString(tx + 6, ry - 9, _ascii(f"GATE ({m['base']['topic_en']}) - BASE KEY K0")[:44])
         qtext = _ascii(m["base"]["q_en"])
-        qf = fit_size(qtext, "Helvetica-Bold", 9.2, rw - 62, 6.2)
+        qf = fit_size(qtext, "Helvetica-Bold", 8.8, rw - 62, 6.0)
         c.setFillColor(INK); c.setFont("Helvetica-Bold", qf)
-        c.drawString(tx + 6, ry - 25, qtext)
-        box(tx + rw - 50, ry - 29, 44, 22, stroke=RED, lw=1.4, r=4)
+        c.drawString(tx + 6, ry - 22, qtext)
+        if m["base"].get("hint_en"):
+            htxt = "Hint: " + _ascii(m["base"]["hint_en"])
+            hf = fit_size(htxt, "Helvetica", 5.6, rw - 12, 4.4)
+            c.setFillColor(INK2); c.setFont("Helvetica", hf)
+            c.drawString(tx + 6, ry - 38, htxt)
+        box(tx + rw - 50, ry - gate_h + 4, 44, 22, stroke=RED, lw=1.4, r=4)
         c.setFillColor(RED); c.setFont("Helvetica-Bold", 6.2)
-        c.drawCentredString(tx + rw - 28, ry - 21.5, "K0 = ___")
+        c.drawCentredString(tx + rw - 28, ry - gate_h + 12, "K0 = ___")
         # rule table (narrower than the column, centred; rows stretch to fill the slot)
-        ry -= 34 + 5
+        ry -= gate_h + 5
         tw = rw * 0.88
         tbx = tx + (rw - tw) / 2
         n_ops = max(1, len(m["ops"]))
         hdr_h = 13.0
-        row_h = max(14.0, min(33.0, (ch - 116.0) / n_ops))
+        row_h = max(12.0, min(33.0, (ch - 136.0) / n_ops))
         c.setFillColor(INK); c.rect(tbx, ry - hdr_h, tw, hdr_h, stroke=0, fill=1)
         c.setFillColor(BG); c.setFont("Helvetica-Bold", 6.0)
         for lbl, ox in (("STEP", 0), ("RULE", .15), ("KEY", .62)):
@@ -1723,7 +1907,8 @@ def _reportlab_pdf(book: dict) -> bytes:
 
 
 def _reportlab_vault_pdf(book: dict) -> bytes:
-    """Standalone Vault PDF - requested separately by UIC (2 pages when missions > 24)."""
+    """Standalone Key Book / Vault PDF mirroring vault_html: ALL KEYS table,
+    seal check, letter check and secret-word boxes (1/2/3 pages by mission count)."""
     from reportlab.lib.pagesizes import A4, letter
     from reportlab.lib.units import mm
     from reportlab.pdfgen import canvas
@@ -1741,10 +1926,15 @@ def _reportlab_vault_pdf(book: dict) -> bytes:
     M = 16 * mm
     CW = W - 2 * M
     uic = _uic(book)
-    missions = book["missions"]
-    n = max(1, len(missions))
-    two = len(missions) > 24
-    npages = 2 if two else 1
+    missions = sorted(book.get("missions", []),
+                      key=lambda m: (m.get("idx", 0), m.get("no", "")))
+    n = len(missions)
+    maxk = max([len(m.get("keys") or []) for m in missions] or [1])
+    one = n <= 6
+    three = n > 24
+    two = (not one) and (not three)
+    npages = 1 if one else (2 if two else 3)
+    bottom = M + 6
 
     def box(x, y, w, h, fill=CARD, stroke=INK, lw=1.6, r=6):
         c.setFillColor(fill); c.setStrokeColor(stroke); c.setLineWidth(lw)
@@ -1753,11 +1943,11 @@ def _reportlab_vault_pdf(book: dict) -> bytes:
     def frame(pno):
         c.setFillColor(BG); c.rect(0, 0, W, H, stroke=0, fill=1)
         c.setFillColor(RED); c.setFont("Helvetica-Bold", 8)
-        c.drawString(M, H - M, f"VERIFY HERE ONLY - UIC {uic}")
+        c.drawString(M, H - M, f"VERIFY HERE ONLY - KEY BOOK - UIC {uic}")
         c.setFillColor(INK); c.setFont("Helvetica-Bold", 19)
         c.drawString(M, H - M - 20, "FINAL VAULT")
         c.setFillColor(INK2); c.setFont("Helvetica-Bold", 8)
-        c.drawRightString(W - M, H - M - 20, f"UIC {uic}")
+        c.drawRightString(W - M, H - M - 20, f"KEY BOOK - UIC {uic}")
         c.setStrokeColor(INK); c.setLineWidth(2.4)
         c.line(M, H - M - 28, W - M, H - M - 28)
         c.setStrokeColor(INK2); c.setLineWidth(1)
@@ -1770,11 +1960,60 @@ def _reportlab_vault_pdf(book: dict) -> bytes:
         c.setFillColor(RED); c.setFont("Helvetica-Bold", 11)
         c.drawCentredString(W / 2, y - 18, "! DO NOT OPEN UNTIL ALL MISSIONS ARE DONE !")
         c.setFillColor(INK2); c.setFont("Helvetica", 8.5)
-        c.drawCentredString(W / 2, y - 34, "Standalone vault for this UIC - it is not printed inside the book.")
+        c.drawCentredString(W / 2, y - 34, "All keys K0 ... Kn are listed - verify only after finishing.")
         return y - 62
 
+    def keys_table(top, row_k):
+        """ALL KEYS table: mission | K0 ... K(maxk-1) | seal. Returns y below."""
+        cy = top
+        miss_w = CW * (0.15 if maxk <= 9 else 0.12)
+        seal_w = CW * 0.09
+        key_w = (CW - miss_w - seal_w) / maxk
+        edges = [M, M + miss_w]
+        for _i in range(maxk):
+            edges.append(edges[-1] + key_w)
+        edges[-1] = W - M - seal_w
+        edges.append(W - M)
+        c.setFillColor(INK); c.setFont("Helvetica-Bold", 11)
+        cy -= 14
+        c.drawString(M, cy, f"ALL KEYS - K0 ... K{maxk - 1} for every mission")
+        cy -= 8
+        c.setFillColor(INK); c.rect(M, cy - 15, CW, 15, stroke=0, fill=1)
+        c.setFillColor(BG); hfs = 7.0 if maxk <= 9 else 6.0
+        c.setFont("Helvetica-Bold", hfs)
+        c.drawString(edges[0] + 4, cy - 10.5, "MISSION")
+        for j in range(maxk):
+            c.drawCentredString((edges[j + 1] + edges[j + 2]) / 2, cy - 10.5, f"K{j}")
+        c.drawString(edges[-2] + 4, cy - 10.5, "SEAL")
+        cy -= 15
+        fs_k = min(8.6, max(4.6, row_k * 0.66))
+        for m in missions:
+            c.setStrokeColor(INK2); c.setLineWidth(.7); c.setFillColor(CARD)
+            c.rect(M, cy - row_k, CW, row_k, stroke=1, fill=1)
+            for x in edges[1:-1]:
+                c.line(x, cy - row_k, x, cy)
+            ty = cy - row_k + (row_k - fs_k) / 2 + .8
+            c.setFillColor(INK); c.setFont("Helvetica-Bold", fs_k)
+            c.drawString(edges[0] + 4, ty, f"M {m.get('no', '')}")
+            keys = m.get("keys") or []
+            for j in range(maxk):
+                mid = (edges[j + 1] + edges[j + 2]) / 2
+                c.setFont("Helvetica-Bold", fs_k)
+                if j < len(keys):
+                    c.setFillColor(RED if j == 0 else INK)
+                    c.drawCentredString(mid, ty, str(keys[j]))
+                else:
+                    c.setFillColor(INK2)
+                    c.drawCentredString(mid, ty, "-")
+            c.setFillColor(RED); c.setFont("Helvetica-Bold", min(9.5, fs_k + .8))
+            c.drawCentredString((edges[-2] + edges[-1]) / 2,
+                                cy - row_k + (row_k - min(9.5, fs_k + .8)) / 2 + .8,
+                                str(m.get("seal", "")))
+            cy -= row_k
+        return cy
+
     def seal_table(top, row_s):
-        """Seal check table: 37pt header + n rows. Returns y below the table."""
+        """Seal check table: mission | your sum | true seal | match. Returns y below."""
         cols = [M, M + CW * .24, M + CW * .58, M + CW * .84, W - M]
         cy = top
         c.setFillColor(INK); c.setFont("Helvetica-Bold", 11)
@@ -1789,12 +2028,14 @@ def _reportlab_vault_pdf(book: dict) -> bytes:
         for m in missions:
             c.setStrokeColor(INK2); c.setLineWidth(.8); c.setFillColor(CARD)
             c.rect(M, cy - row_s, CW, row_s, stroke=1, fill=1)
+            for x in cols[1:-1]:
+                c.line(x, cy - row_s, x, cy)
             fs_m = min(9.5, max(4.8, row_s * .72))
             c.setFillColor(INK); c.setFont("Helvetica-Bold", fs_m)
             c.drawString(cols[0] + 4, cy - row_s + (row_s - fs_m) / 2 + .8, f"Mission {m['no']}")
             bh = max(3.2, min(22.0, row_s - 6))
             by = cy - row_s + (row_s - bh) / 2
-            c.setFillColor(BG)
+            c.setFillColor(BG); c.setStrokeColor(INK2); c.setLineWidth(.8)
             c.rect(cols[1] + 4, by, (cols[2] - cols[1]) * .55, bh, stroke=1, fill=1)
             fs_s = min(13.0, max(4.8, row_s * .72))
             c.setFillColor(RED); c.setFont("Helvetica-Bold", fs_s)
@@ -1805,103 +2046,141 @@ def _reportlab_vault_pdf(book: dict) -> bytes:
         return cy
 
     def letter_table(top, row_l):
-        """Letter check table: 37pt header + n rows. Returns y below the table."""
-        cols = [M, M + CW * .22, M + CW * .56, M + CW * .72, M + CW * .86, W - M]
+        """Letter check table: mission | last key | subtract | = | value | letter."""
+        cols = [M, M + CW * .22, M + CW * .42, M + CW * .60, M + CW * .72, M + CW * .86, W - M]
         cy = top
         c.setFillColor(INK); c.setFont("Helvetica-Bold", 11)
         cy -= 14
-        c.drawString(M, cy, "LETTER CHECK - one letter from each last key"); cy -= 8
+        c.drawString(M, cy, "LETTER CHECK - last key minus subtract = letter"); cy -= 8
         c.setFillColor(INK); c.rect(M, cy - 15, CW, 15, stroke=0, fill=1)
-        c.setFillColor(BG); c.setFont("Helvetica-Bold", 7.4)
+        c.setFillColor(BG); c.setFont("Helvetica-Bold", 7.2)
         for lbl, x in (("MISSION", cols[0] + 4), ("LAST KEY", cols[1] + 4),
-                       ("SUBTRACT", cols[2] + 4), ("=", cols[3] + 4), ("LETTER", cols[4] + 4)):
+                       ("SUBTRACT", cols[2] + 4), ("=", cols[3] + 4),
+                       ("VALUE", cols[4] + 4), ("LETTER", cols[5] + 4)):
             c.drawString(x, cy - 10.5, lbl)
         cy -= 15
-        fs_l = min(9.2, max(5.2, row_l * .62))
+        fs_l = min(9.2, max(4.8, row_l * .62))
         for m in missions:
-            c.setStrokeColor(INK2); c.setLineWidth(.8); c.setFillColor(CARD)
+            c.setStrokeColor(INK2); c.setLineWidth(.7); c.setFillColor(CARD)
             c.rect(M, cy - row_l, CW, row_l, stroke=1, fill=1)
-            c.setStrokeColor(INK2); c.setLineWidth(.8)
             for x in cols[1:-1]:
                 c.line(x, cy - row_l, x, cy)
             ty = cy - row_l + (row_l - fs_l) / 2 + .8
+            keys = m.get("keys") or []
+            last = keys[-1] if keys else m.get("last", "")
             c.setFillColor(INK); c.setFont("Helvetica-Bold", fs_l)
             c.drawString(cols[0] + 4, ty, f"Mission {m['no']}")
+            c.drawString(cols[1] + 4, ty, str(last))
             c.setFillColor(INK2); c.setFont("Helvetica", fs_l)
             c.drawString(cols[2] + 4, ty, f"- {m['letter_offset']}")
-            bh = max(3.0, min(18.0, row_l - 5))
-            by = cy - row_l + (row_l - bh) / 2
-            c.setFillColor(BG)
-            c.rect(cols[1] + 4, by, (cols[2] - cols[1]) * .46, bh, stroke=1, fill=1)
-            c.rect(cols[3] + 4, by, (cols[4] - cols[3]) * .46, bh, stroke=1, fill=1)
+            c.drawString(cols[3] + 4, ty, "=")
+            c.setFillColor(INK); c.setFont("Helvetica-Bold", fs_l)
+            c.drawString(cols[4] + 4, ty, str(m["letter_value"]))
+            c.setFillColor(RED); c.setFont("Helvetica-Bold", fs_l + 1.2)
+            c.drawString(cols[5] + 4, ty, str(m["letter"]))
             cy -= row_l
         return cy
 
     def wlayout(bw, gap):
-        total = len(book["code"])
+        total = max(1, len(missions))
         per_row = max(1, int((CW + gap) // (bw + gap)))
         rows = max(1, (total + per_row - 1) // per_row)
         return per_row, rows, rows * bw + (rows - 1) * 4
 
     def word_boxes(top, bw, gap):
-        """Secret-word boxes, wrapped + centred per row. Returns y below the boxes."""
+        """Secret-word boxes, wrapped + centred per row, mission number inside."""
         per_row, rows, _ = wlayout(bw, gap)
-        total = len(book["code"])
+        total = max(1, len(missions))
         for r in range(rows):
             cnt = min(total - r * per_row, per_row)
             w_row = cnt * bw + (cnt - 1) * gap
             x = (W - w_row) / 2
             yb = top - r * (bw + 4) - bw
             for k in range(cnt):
-                box(x + k * (bw + gap), yb, bw, bw, stroke=INK, lw=2.2)
+                bx = x + k * (bw + gap)
+                box(bx, yb, bw, bw, stroke=INK, lw=2.0, r=4)
+                if bw >= 15:
+                    c.setFillColor(INK2); c.setFont("Helvetica-Bold", 4.6 if bw < 22 else 5.4)
+                    c.drawString(bx + 2, yb + bw - 5.4, missions[r * per_row + k].get("no", ""))
         return top - rows * (bw + 4) + 4
 
-    bottom = M + 6
-    if two:
-        # page 1 - seal check
+    def word_block(top, bw, gap):
+        c.setFillColor(INK); c.setFont("Helvetica-Bold", 11)
+        c.drawString(M, top - 9, "SECRET WORD - final answer (one letter per mission)")
+        top -= 18
+        y = word_boxes(top, bw, gap)
+        c.setFillColor(INK2); c.setFont("Helvetica-Oblique", 7.8)
+        note = "Secret word = final answer: subtract to get one letter from each mission's last key (A=1 ... Z=26)."
+        c.drawString(M, y - 8, _ascii(note))
+        return y - 12
+
+    if one:
         top = frame(1)
         avail = top - bottom
-        fixed_s = 14 + 8 + 15
-        row_s = min(34.0, max(6.0, (avail - fixed_s - 10) / n))
-        total_h = fixed_s + n * row_s
+        bw, wgap_ = (30.0, 5.0) if n <= 6 else (24.0, 4.0)
+        _, _, wtot = wlayout(bw, wgap_)
+        word_h = 18 + wtot + 12
+        fixed = (14 + 8 + 15) * 3 + 2 * 10 + word_h
+        row = min(22.0, max(4.6, (avail - fixed) / max(1, 3 * n)))
+        total_h = fixed + 3 * n * row
         cy = top - max(0.0, (avail - total_h) / 2)
-        seal_table(cy, row_s)
+        cy = keys_table(cy, row) - 10
+        cy = seal_table(cy, row) - 10
+        cy = letter_table(cy, row) - 10
+        word_block(cy, bw, wgap_)
         c.showPage()
-        # page 2 - letter check + secret word boxes
+    elif two:
+        # page 1 - all keys + seal check
+        top = frame(1)
+        avail = top - bottom
+        fixed = (14 + 8 + 15) * 2 + 10
+        row = min(21.0, max(4.6, (avail - fixed) / max(1, 2 * n)))
+        total_h = fixed + 2 * n * row
+        cy = top - max(0.0, (avail - total_h) / 2)
+        cy = keys_table(cy, row) - 10
+        seal_table(cy, row)
+        c.showPage()
+        # page 2 - letter check + secret word
         top = frame(2)
         avail = top - bottom
-        bw, wgap_ = (24.0, 5.0) if n <= 30 else (20.0, 5.0)
+        bw, wgap_ = (24.0, 5.0) if n <= 30 else (20.0, 4.0)
         _, _, wtot = wlayout(bw, wgap_)
-        fixed_l = 37 + 10 + 18 + wtot
-        row_l = min(26.0, max(6.0, (avail - fixed_l - 8) / n))
-        total_h = 37 + n * row_l + 10 + 18 + wtot
+        fixed = (14 + 8 + 15) + 10 + 18 + wtot + 12
+        row = min(22.0, max(4.6, (avail - fixed) / max(1, n)))
+        total_h = fixed + n * row
         cy = top - max(0.0, (avail - total_h) / 2)
-        cy = letter_table(cy, row_l)
-        cy -= 10
-        c.setFillColor(INK); c.setFont("Helvetica-Bold", 11)
-        c.drawString(M, cy - 9, "SECRET WORD - from the last key of each mission")
-        cy -= 18
-        word_boxes(cy, bw, wgap_)
+        cy = letter_table(cy, row) - 10
+        word_block(cy, bw, wgap_)
         c.showPage()
     else:
+        # page 1 - all keys
         top = frame(1)
         avail = top - bottom
-        bw, wgap_ = (36.0, 6.0) if n <= 16 else (28.0, 6.0)
-        _, _, wtot = wlayout(bw, wgap_)
-        fixed = 37 + 10 + 37 + 10 + 18 + wtot
-        per = max(6.0, (avail - fixed) / n)
-        row_s = min(34.0, max(5.4, per * .52))
-        row_l = min(24.0, max(5.4, per - row_s))
-        total_h = 37 + n * row_s + 10 + 37 + n * row_l + 10 + 18 + wtot
+        fixed = 14 + 8 + 15
+        row = min(18.0, max(4.2, (avail - fixed) / max(1, n)))
+        total_h = fixed + n * row
         cy = top - max(0.0, (avail - total_h) / 2)
-        cy = seal_table(cy, row_s)
-        cy -= 10
-        cy = letter_table(cy, row_l)
-        cy -= 10
-        c.setFillColor(INK); c.setFont("Helvetica-Bold", 11)
-        c.drawString(M, cy - 9, "SECRET WORD - from the last key of each mission")
-        cy -= 18
-        word_boxes(cy, bw, wgap_)
+        keys_table(cy, row)
+        c.showPage()
+        # page 2 - seal check
+        top = frame(2)
+        avail = top - bottom
+        row = min(24.0, max(4.6, (avail - fixed) / max(1, n)))
+        total_h = fixed + n * row
+        cy = top - max(0.0, (avail - total_h) / 2)
+        seal_table(cy, row)
+        c.showPage()
+        # page 3 - letter check + secret word
+        top = frame(3)
+        avail = top - bottom
+        bw, wgap_ = (22.0, 4.0)
+        _, _, wtot = wlayout(bw, wgap_)
+        fixed_l = (14 + 8 + 15) + 10 + 18 + wtot + 12
+        row = min(20.0, max(4.2, (avail - fixed_l) / max(1, n)))
+        total_h = fixed_l + n * row
+        cy = top - max(0.0, (avail - total_h) / 2)
+        cy = letter_table(cy, row) - 10
+        word_block(cy, bw, wgap_)
         c.showPage()
     c.save()
     return buf.getvalue()

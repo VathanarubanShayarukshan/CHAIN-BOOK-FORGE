@@ -1,0 +1,15 @@
+1- what is th euse of Secret word? ( FJPDKHBBDX )
+
+2- i can change languge in setings english or tamil so make the webapp in both languges 
+
+3- remove json,md btn for exprt aria becuse no need to json,md file export
+
+4- only save the key book only in the app's data base not save book becuse it get very  high strorage sapce use can get key use uic
+
+5- this game too hard to get key from formula becuse i donot know how to solv for some formulas like K₀: 25 km / 5 km/h = ? மணி and வாயில் — அடிப்படைச் சாவி · சுட்டிகள்
+K₀: 2^3 * 2^1 = 2^? → ? = ? so read full school maths book and make formula to abil to calculate by a gr9 student. get thhe bok from internet 
+
+6- donot make formulas harder but mak ethe gae map and rules harder 
+
+7- make all keys for all k[x] formulas in book's key book. make it by organized 
+
