@@ -65,37 +65,40 @@ def _q_percentage(rng: random.Random, lang: str):
     return _q_dict(
         "சதவீதம்", "Percentage",
         f"{whole} இன் {p}% = ?", f"What is {p}% of {whole}?", ans,
-        f"{whole} இன் {p}% = ({p} ÷ 100) × {whole}",
-        f"{p}% of {whole} = ({p} ÷ 100) × {whole}")
+        f"{whole} இன் {p}% = ({p} ÷ 100) × {whole} = {ans}",
+        f"{p}% of {whole} = ({p} ÷ 100) × {whole} = {ans}")
 
 
 def _q_mean(rng: random.Random, lang: str):
     a = rng.randint(2, 12)
     d = rng.randint(2, 6)
-    ans = a + d
+    s = a + (a + d) + (a + 2 * d)
+    ans = s // 3
     return _q_dict(
         "சராசரி", "Mean",
         f"{a}, {a + d}, {a + 2 * d} இன் சராசரி = ?",
         f"Find the mean of {a}, {a + d}, {a + 2 * d}.", ans,
-        "சராசரி = (எண்களின் கூட்டல்) ÷ (எண்களின் எண்ணிக்கை)",
-        "mean = (sum of the numbers) ÷ (how many numbers)")
+        f"சராசரி = ({a} + {a + d} + {a + 2 * d}) ÷ 3 = {s} ÷ 3 = {ans}",
+        f"mean = ({a} + {a + d} + {a + 2 * d}) ÷ 3 = {s} ÷ 3 = {ans}")
 
 
 def _q_pyth(rng: random.Random, lang: str):
-    a, b, c = rng.choice([(3, 4, 5), (6, 8, 10), (5, 12, 13), (9, 12, 15),
-                          (8, 15, 17), (12, 16, 20), (7, 24, 25), (20, 21, 29)])
+    a, b, c = rng.choice([(3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25)])
     if rng.random() < 0.5:
+        h_ta = f"a² + b² = c² → {a}² + {b}² = {a * a} + {b * b} = {a * a + b * b} ⇒ c = {c}"
+        h_en = f"a² + b² = c² → {a}² + {b}² = {a * a} + {b * b} = {a * a + b * b}, so c = {c}"
         return _q_dict(
             "பிதாகரஸ்", "Pythagoras",
             f"செங்கோண முக்கோணத்தின் பக்கங்கள் {a} cm, {b} cm. கர்ணம் c = ?",
-            f"A right-angled triangle has legs {a} cm and {b} cm. Find the hypotenuse c.",
-            c, "பிதாகரஸ் தேற்றம்: a² + b² = c²", "Pythagoras: a² + b² = c²")
+            f"Right triangle: legs {a} cm and {b} cm. Find hypotenuse c.",
+            c, h_ta, h_en)
+    h_ta = f"c² − {a}² = b² → {c * c} − {a * a} = {c * c - a * a} ⇒ b = {b}"
+    h_en = f"c² − {a}² = b² → {c * c} − {a * a} = {c * c - a * a}, so b = {b}"
     return _q_dict(
         "பிதாகரஸ்", "Pythagoras",
         f"செங்கோண முக்கோணத்தின் கர்ணம் {c} cm, ஒரு பக்கம் {a} cm. மற்ற பக்கம் b = ?",
-        f"A right-angled triangle has hypotenuse {c} cm and one leg {a} cm. Find the other leg b.",
-        b, "பிதாகரஸ் தேற்றம்: a² + b² = c²  →  b² = c² − a²",
-        "Pythagoras: a² + b² = c²  →  b² = c² − a²")
+        f"Right triangle: hypotenuse {c} cm, one leg {a} cm. Find leg b.",
+        b, h_ta, h_en)
 
 
 def _q_indices(rng: random.Random, lang: str):
@@ -106,17 +109,17 @@ def _q_indices(rng: random.Random, lang: str):
             "சுட்டிகள்", "Indices",
             f"எளிமைப்படுத்துக: {base}^{m} × {base}^{n} = {base}^k  →  k = ?",
             f"Simplify: {base}^{m} × {base}^{n} = {base}^k. Find k.", m + n,
-            "aᵐ × aⁿ = aᵐ⁺ⁿ  (அடிமானம் மாறாது, அடுக்குகளைக் கூட்டு)",
-            "aᵐ × aⁿ = aᵐ⁺ⁿ  (same base → add the powers)")
-    m = rng.choice([4, 5, 6])                    # division law
-    d = rng.choice([2, 3])
+            f"aᵐ × aⁿ = aᵐ⁺ⁿ  →  {m} + {n} = {m + n}",
+            f"aᵐ × aⁿ = aᵐ⁺ⁿ  (same base → add the powers: {m} + {n} = {m + n})")
+    m = rng.choice([5, 6, 7])                   # division law (keeps k = m − n ≥ 3)
+    d = rng.choice([v for v in (3, 4, 5) if v < m])
     n = m - d                                    # ≥ 1
     return _q_dict(
         "சுட்டிகள்", "Indices",
         f"எளிமைப்படுத்துக: {base}^{m} ÷ {base}^{n} = {base}^k  →  k = ?",
         f"Simplify: {base}^{m} ÷ {base}^{n} = {base}^k. Find k.", d,
-        "aᵐ ÷ aⁿ = aᵐ⁻ⁿ  (அடிமானம் மாறாது, அடுக்குகளைக் கழி)",
-        "aᵐ ÷ aⁿ = aᵐ⁻ⁿ  (same base → subtract the powers)")
+        f"aᵐ ÷ aⁿ = aᵐ⁻ⁿ  →  {m} − {n} = {d}",
+        f"aᵐ ÷ aⁿ = aᵐ⁻ⁿ  (same base → subtract the powers: {m} − {n} = {d})")
 
 
 def _q_identity(rng: random.Random, lang: str):
@@ -126,14 +129,14 @@ def _q_identity(rng: random.Random, lang: str):
             "முற்றொருமை", "Identity",
             f"(x + {a})(x − {a}) = x² − ___ . கோடிட்ட இடத்தில் வரும் எண் = ?",
             f"(x + {a})(x − {a}) = x² − ___. Find the missing number.", a * a,
-            "(x + a)(x − a) = x² − a²  (a இன் வர்க்கம்)",
-            "(x + a)(x − a) = x² − a²  (square of a)")
+            f"(x + a)(x − a) = x² − a²  →  {a}² = {a * a}",
+            f"(x + a)(x − a) = x² − a²  (square of {a} = {a * a})")
     return _q_dict(
         "முற்றொருமை", "Identity",
         f"(x + {a})² = x² + {2 * a}x + ___ . கோடிட்ட இடத்தில் வரும் எண் = ?",
         f"(x + {a})² = x² + {2 * a}x + ___. Find the missing number.", a * a,
-        "(x + a)² = x² + 2ax + a²  (கடைசி எண் = a²)",
-        "(x + a)² = x² + 2ax + a²  (last number = a²)")
+        f"(x + a)² = x² + 2ax + a²  →  {a}² = {a * a}",
+        f"(x + a)² = x² + 2ax + a²  (last term = square of {a} = {a * a})")
 
 
 def _q_linear(rng: random.Random, lang: str):
@@ -152,23 +155,24 @@ def _q_speed(rng: random.Random, lang: str):
     v = rng.choice([4, 5, 6, 8, 10, 12])
     t = rng.randint(3, 8)
     d = v * t                                    # 12 .. 96
-    hint_ta = "வேகம் = தூரம் ÷ நேரம் ; தூரம் = வேகம் × நேரம் ; நேரம் = தூரம் ÷ வேகம்"
-    hint_en = "speed = distance ÷ time ; distance = speed × time ; time = distance ÷ speed"
     pick = rng.randrange(3)
     if pick == 0:                                # find speed
         return _q_dict("வேகம்", "Speed",
                        f"ஒரு பேருந்து {t} மணி நேரத்தில் {d} km செல்கிறது. அதன் வேகம் (km/h) = ?",
                        f"A bus travels {d} km in {t} hours. Find its speed in km/h.", v,
-                       hint_ta, hint_en)
+                       f"வேகம் = தூரம் ÷ நேரம் = {d} ÷ {t} = {v}",
+                       f"speed = distance ÷ time = {d} ÷ {t} = {v}")
     if pick == 1:                                # find time
         return _q_dict("வேகம்", "Speed",
                        f"{d} km தூரத்தை {v} km/h வேகத்தில் செல்ல எத்தனை மணி நேரம் ஆகும்?",
                        f"A bus travels {d} km at {v} km/h. How many hours does the journey take?", t,
-                       hint_ta, hint_en)
+                       f"நேரம் = தூரம் ÷ வேகம் = {d} ÷ {v} = {t}",
+                       f"time = distance ÷ speed = {d} ÷ {v} = {t}")
     return _q_dict("வேகம்", "Speed",             # find distance
                    f"ஒரு பேருந்து {v} km/h வேகத்தில் {t} மணி நேரம் செல்கிறது. கடந்த தூரம் (km) = ?",
                    f"A bus travels at {v} km/h for {t} hours. Find the distance in km.", d,
-                   hint_ta, hint_en)
+                   f"தூரம் = வேகம் × நேரம் = {v} × {t} = {d}",
+                   f"distance = speed × time = {v} × {t} = {d}")
 
 
 def _q_circle(rng: random.Random, lang: str):
@@ -178,8 +182,8 @@ def _q_circle(rng: random.Random, lang: str):
         "வட்டம்", "Circle",
         f"ஆரம் r = {r} cm உள்ள வட்டத்தின் சுற்றளவு = ? (π = 22/7)",
         f"A circle has radius r = {r} cm. Find its circumference. (π = 22/7)", c,
-        "சுற்றளவு C = 2 × π × r = 2 × (22/7) × r",
-        "Circumference C = 2 × π × r = 2 × (22/7) × r")
+        f"சுற்றளவு C = 2 × (22/7) × {r} = {2 * 22 * r // 7}",
+        f"Circumference C = 2 × (22/7) × {r} = {2 * 22 * r // 7}")
 
 
 def _q_scale(rng: random.Random, lang: str):
@@ -189,8 +193,8 @@ def _q_scale(rng: random.Random, lang: str):
         "அளவுத்திட்டம்", "Scale",
         f"வரைபட அளவு 1 : 50 000. வரைபடத்தில் {cm} cm என்பது உண்மையில் எத்தனை km?",
         f"A map scale is 1 : 50 000. What real distance in km is {cm} cm on the map?", km,
-        f"உண்மை நீளம் = {cm} × 50 000 cm ; 100 000 cm = 1 km",
-        f"real length = {cm} × 50 000 cm ; 100 000 cm = 1 km")
+        f"உண்மை நீளம் = {cm} × 50 000 cm = {cm * 50000} cm = {km} km",
+        f"real length = {cm} × 50 000 cm = {cm * 50000} cm = {km} km")
 
 
 def _q_substitute(rng: random.Random, lang: str):
@@ -201,8 +205,8 @@ def _q_substitute(rng: random.Random, lang: str):
         "பிரதியிடுதல்", "Substitution",
         f"x = {x}, y = {y} எனில், {a}x + {b}y இன் மதிப்பு = ?",
         f"If x = {x} and y = {y}, find the value of {a}x + {b}y.", ans,
-        f"பிரதியிடுக: {a}({x}) + {b}({y})",
-        f"Substitute: {a}({x}) + {b}({y})")
+        f"{a}({x}) + {b}({y}) = {a * x} + {b * y} = {ans}",
+        f"{a}({x}) + {b}({y}) = {a * x} + {b * y} = {ans}")
 
 
 QUESTION_BANK = [_q_percentage, _q_mean, _q_pyth, _q_indices, _q_identity,
@@ -286,37 +290,79 @@ def _make_chain(rng: random.Random, base: int, length: int, kind: str):
 # --------------------------------------------------------------------------- #
 #  map construction
 # --------------------------------------------------------------------------- #
+# The solution route must not be trivial to guess: no straight line and no
+# "L" / "l" (single-turn) shapes.  Require at least 3 turns and a 3x3 spread.
+MIN_ROUTE_TURNS = 3
+MIN_ROUTE_SPAN = 3
+
+
+def route_shape(start, path, vault) -> dict:
+    """Turn count and row/column spread of the full solution route."""
+    chain = [tuple(start)] + [tuple(p) for p in path] + [tuple(vault)]
+    dirs = [(b[0] - a[0], b[1] - a[1]) for a, b in zip(chain, chain[1:])]
+    turns = sum(1 for a, b in zip(dirs, dirs[1:]) if a != b)
+    return dict(turns=turns,
+                rows=len({p[1] for p in chain}),
+                cols=len({p[0] for p in chain}),
+                man=man(chain[0], chain[-1]))
+
+
+def route_shape_ok(start, path, vault) -> bool:
+    st = route_shape(start, path, vault)
+    return (st["turns"] >= MIN_ROUTE_TURNS and st["rows"] >= MIN_ROUTE_SPAN
+            and st["cols"] >= MIN_ROUTE_SPAN)
+
+
 def _make_path(rng: random.Random, n: int, length: int):
-    start = (rng.randrange(n), n - 1)
-    used = {start}
-    path: List[Coord] = []
+    """Pick a bottom-row start, a self-avoiding `length`-cell path and a
+    vault cell next to its end.  The full route (start + path + vault) must
+    have >= 3 turns and span >= 3 rows and columns, so it cannot be a
+    straight line or an L/l shape."""
+    for _ in range(40):
+        start = (rng.randrange(n), n - 1)
+        used = {start}
+        path: List[Coord] = []
+        last_dir = [None]
 
-    def dfs(cur: Coord, depth: int) -> bool:
-        if depth == length:
-            return True
-        cand = [p for p in nbrs(cur, n) if p not in used]
-        cand.sort(key=lambda p: (p[1], rng.random()))
-        if rng.random() < 0.3:
-            rng.shuffle(cand)
-        for p in cand:
-            used.add(p)
-            path.append(p)
-            if dfs(p, depth + 1):
+        def dfs(cur: Coord, depth: int) -> bool:
+            if depth == length:
                 return True
-            path.pop()
-            used.discard(p)
-        return False
+            prev_d = last_dir[0]
+            cand = []
+            for p in nbrs(cur, n):
+                if p in used:
+                    continue
+                d = (p[0] - cur[0], p[1] - cur[1])
+                # prefer changing direction so routes are never near-straight
+                turn = 0 if prev_d is not None and d != prev_d else 1
+                cand.append((turn, rng.random(), p, d))
+            cand.sort(key=lambda t: (t[0], t[1]))
+            if rng.random() < 0.25:
+                rng.shuffle(cand)
+            for _t, _r, p, d in cand:
+                old = last_dir[0]
+                last_dir[0] = d
+                used.add(p)
+                path.append(p)
+                if dfs(p, depth + 1):
+                    return True
+                path.pop()
+                used.discard(p)
+                last_dir[0] = old
+            return False
 
-    if not dfs(start, 0):
-        return None
-    last = path[-1]
-    order = [(last[0], last[1] - 1), (last[0] - 1, last[1]),
-             (last[0] + 1, last[1]), (last[0], last[1] + 1)]
-    vault = next((p for p in order
-                  if 0 <= p[0] < n and 0 <= p[1] < n and p not in used), None)
-    if vault is None:
-        return None
-    return start, path, vault
+        if not dfs(start, 0):
+            continue
+        last = path[-1]
+        order = [(last[0], last[1] - 1), (last[0] - 1, last[1]),
+                 (last[0] + 1, last[1]), (last[0], last[1] + 1)]
+        vaults = [p for p in order
+                  if 0 <= p[0] < n and 0 <= p[1] < n and p not in used]
+        rng.shuffle(vaults)
+        for vault in vaults:
+            if route_shape_ok(start, path, vault):
+                return start, path, vault
+    return None
 
 
 def _bfs(grid: Dict[Coord, dict], n: int, src: Coord, dst: Coord,
@@ -438,7 +484,7 @@ def _numbers(rng, grid, path, keys, n):
 
 
 def _validate(grid, n, start, path, vault, keys, budget):
-    """Legacy shim kept for external callers; V1-V15 lives in validate_mission()."""
+    """Legacy shim kept for external callers; V1-V16 lives in validate_mission()."""
     cells = [grid[(x, y)] for y in range(n) for x in range(n)]
     m = dict(n=n, cells=cells, guards=[], start=list(start), path=[list(p) for p in path],
              vault=list(vault), keys=keys, ops=[], base={"a": keys[0] if keys else 0},
@@ -447,7 +493,7 @@ def _validate(grid, n, start, path, vault, keys, budget):
 
 
 # --------------------------------------------------------------------------- #
-#  validation invariants V1-V15  (see GAME_SPEC.md §9)
+#  validation invariants V1-V16  (see GAME_SPEC.md §9)
 # --------------------------------------------------------------------------- #
 INVARIANTS = [
     ("V1", "unique-keys"), ("V2", "unique-board-numbers"), ("V3", "keys-locatable"),
@@ -455,7 +501,7 @@ INVARIANTS = [
     ("V6", "adjacent-vault-step"), ("V7", "route-not-blocked"),
     ("V8", "vault-reachable"), ("V9", "inside-step-budget"), ("V10", "key-range"),
     ("V11", "chain-integrity"), ("V12", "seal-sum"), ("V13", "letter-a-z"),
-    ("V14", "river-crossing"), ("V15", "sight-clear"),
+    ("V14", "river-crossing"), ("V15", "sight-clear"), ("V16", "route-shape"),
 ]
 INVARIANT_NAMES = dict(INVARIANTS)
 
@@ -470,7 +516,7 @@ def _sight_rays(guards) -> set:
 
 
 def validate_mission(m: dict, require_river: bool = False) -> dict:
-    """Return {"ok", "results": [15 entries], "failed": [ids]} for one mission."""
+    """Return {"ok", "results": [16 entries], "failed": [ids]} for one mission."""
     res: Dict[str, Tuple[bool, str]] = {}
 
     def chk(vid: str, ok: bool, detail: str = ""):
@@ -579,6 +625,10 @@ def validate_mission(m: dict, require_river: bool = False) -> dict:
         f"sight touches solution {on_route[:4]}" if on_route else
         ("guard rays disagree with cell flags" if sighted != rays else
          f"{len(sighted)} sighted cells clear"))
+    shape = route_shape(start, path, vault)
+    chk("V16", shape["turns"] >= MIN_ROUTE_TURNS and shape["rows"] >= MIN_ROUTE_SPAN
+        and shape["cols"] >= MIN_ROUTE_SPAN,
+        f"{shape['turns']} turns, {shape['rows']} rows x {shape['cols']} cols")
     return _pack(res)
 
 
@@ -591,6 +641,13 @@ def _pack(res: Dict[str, Tuple[bool, str]]) -> dict:
                for v, _name in INVARIANTS]
     return dict(ok=all(r["ok"] for r in results), results=results,
                 failed=[r["id"] for r in results if not r["ok"]])
+
+
+def book_pages(n_missions: int, per_page: int = 2, cover: bool = True) -> int:
+    """Total book pages = optional cover + mission sheets (ceil(n / per_page))."""
+    pp = 3 if int(per_page or 2) == 3 else 2
+    n = max(0, int(n_missions))
+    return (1 if cover else 0) + (n + pp - 1) // pp
 
 
 def validate_book(book: dict) -> dict:
@@ -612,8 +669,16 @@ def validate_book(book: dict) -> dict:
         book_issues.append("letter outside A-Z")
     if book.get("code", "") != "".join(letters):
         book_issues.append("secret word does not match mission letters")
-    sheets = (len(nos) + 1) // 2
-    if book.get("pages") != 1 + sheets:
+    raw_pp = book.get("per_page", 2)
+    if raw_pp not in (2, 3):
+        book_issues.append("invalid per_page (must be 2 or 3)")
+    per_page = 3 if raw_pp == 3 else 2
+    cover = book.get("cover", True)
+    if not isinstance(cover, bool):
+        book_issues.append("invalid cover flag")
+        cover = bool(cover)
+    expected_pages = book_pages(len(nos), per_page, cover)
+    if book.get("pages") != expected_pages:
         book_issues.append("page count mismatch")
     uic = str(book.get("uic", ""))
     if len(uic) != 12 or any(ch not in "0123456789abcdef" for ch in uic.lower()):
@@ -917,12 +982,25 @@ def _attempt(spec, diff, idx, seed, ai, lang, relax=False) -> Optional[dict]:
     return None
 
 
+def _parse_bool(v, default: bool = True) -> bool:
+    if v is None:
+        return default
+    if isinstance(v, str):
+        return v.strip().lower() not in ("0", "false", "no", "off", "")
+    return bool(v)
+
+
 def generate_book(params: dict, model: DifficultyModel,
                   ai: Optional[AI] = None) -> dict:
     t0 = time.time()
     seed = int(params.get("seed") or random.randrange(1, 999_999))
     lang = params.get("lang", "en")
     counts = params.get("counts", {"easy": 3, "medium": 5, "hard": 2})
+    try:
+        per_page = 3 if int(params.get("per_page", 2)) == 3 else 2
+    except (TypeError, ValueError):
+        per_page = 2
+    cover = _parse_bool(params.get("cover", True), True)
     ai = ai or AI()
     order: List[str] = []
     for d in ("easy", "medium", "hard"):
@@ -945,10 +1023,11 @@ def generate_book(params: dict, model: DifficultyModel,
         owner=params.get("owner", ""),
         theme=params.get("theme", "light"),
         page_size=params.get("page_size", "A4"),
+        per_page=per_page, cover=cover,
         counts={d: order.count(d) for d in ("easy", "medium", "hard")},
         missions=missions, code=code,
         uic=uuid.uuid4().hex[:12],
-        pages=1 + (len(missions) + 1) // 2,
+        pages=book_pages(len(missions), per_page, cover),
         ai_backend=ai.backend, ai_model=ai.model,
         created=int(time.time()),
         build_ms=int((time.time() - t0) * 1000),
@@ -967,11 +1046,15 @@ if __name__ == "__main__":
     ap.add_argument("--theme", default="light", choices=["light", "dark", "ink"])
     ap.add_argument("--seed", type=int, default=20261220)
     ap.add_argument("--out", default="chainbook")
+    ap.add_argument("--per-page", type=int, default=2, choices=[2, 3],
+                    help="Mission games printed per page (2 or 3)")
+    ap.add_argument("--no-cover", action="store_true", help="Do not include the front cover page")
     ap.add_argument("--guide", action="store_true", help="Also export the separate rules/formula guide (guide.html/.pdf)")
     a = ap.parse_args()
     mdl = DifficultyModel()
     bk = generate_book(dict(counts=dict(easy=a.easy, medium=a.medium, hard=a.hard),
-                            lang=a.lang, theme=a.theme, seed=a.seed), mdl)
+                            lang=a.lang, theme=a.theme, seed=a.seed,
+                            per_page=a.per_page, cover=not a.no_cover), mdl)
     from exporters import to_html, to_pdf, guide_html, guide_pdf
     open(a.out + ".html", "w", encoding="utf-8").write(to_html(bk))
     try:
